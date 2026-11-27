@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../core/services/app_auth_service.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../schools/services/school_service.dart';
 import '../../authentication/widgets/auth_background.dart';
+import '../widgets/app_update_settings_card.dart';
 import 'school_users_detail_page.dart';
 
 class RegisterSchoolPage extends StatefulWidget {
@@ -22,6 +24,8 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
 
   final schoolService = SchoolService();
   final authService = AuthService();
+  late final Stream<List<Map<String, dynamic>>> _schoolsStream;
+  late final Stream<Map<String, List<String>>> _adminEmailsStream;
 
   // Selected plan defaults to free, but no longer customizable in UI
   String selectedPlan = 'free';
@@ -38,6 +42,13 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
   Color get _cardBgColor => _isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white;
   Color get _borderColor => _isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08);
   Color get _inputFillColor => _isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.03);
+
+  @override
+  void initState() {
+    super.initState();
+    _schoolsStream = schoolService.getSchoolsStream();
+    _adminEmailsStream = schoolService.getSchoolAdminEmailsStream();
+  }
 
   @override
   void dispose() {
@@ -1262,13 +1273,16 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                 color: tabTextColor,
                 size: 20,
               ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: tabTextColor,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  fontSize: 13,
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tabTextColor,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
@@ -1282,8 +1296,9 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: AuthBackground.isDarkMode,
+    return DoubleBackToExit(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: AuthBackground.isDarkMode,
       builder: (context, isDark, _) {
         return Scaffold(
           appBar: AppBar(
@@ -1336,7 +1351,11 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                             ],
                           ),
                           child: Icon(
-                            _currentTab == 0 ? Icons.domain_add_rounded : Icons.list_alt_rounded,
+                            _currentTab == 0
+                                ? Icons.domain_add_rounded
+                                : _currentTab == 1
+                                    ? Icons.list_alt_rounded
+                                    : Icons.system_update_rounded,
                             size: 44,
                             color: _textColor,
                           ),
@@ -1345,7 +1364,11 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                         const SizedBox(height: 16),
 
                         Text(
-                          _currentTab == 0 ? 'REGISTER SEKOLAH' : 'KELOLA SEKOLAH',
+                          _currentTab == 0
+                              ? 'REGISTER SEKOLAH'
+                              : _currentTab == 1
+                                  ? 'KELOLA SEKOLAH'
+                                  : 'UPDATE APLIKASI',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -1359,7 +1382,9 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                         Text(
                           _currentTab == 0
                               ? 'Daftarkan institusi sekolah baru ke dalam sistem'
-                              : 'Kelola langganan, reset password admin, atau hapus sekolah terdaftar',
+                              : _currentTab == 1
+                                  ? 'Kelola langganan, reset password admin, atau hapus sekolah terdaftar'
+                                  : 'Atur versi, build, catatan rilis, dan link Firebase Storage untuk seluruh pengguna',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13,
@@ -1382,8 +1407,10 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                           child: Row(
                             children: [
                               _buildTabButton(0, 'Pendaftaran', Icons.domain_add_rounded),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 6),
                               _buildTabButton(1, 'Kelola Sekolah', Icons.list_alt_rounded),
+                              const SizedBox(width: 6),
+                              _buildTabButton(2, 'Update App', Icons.system_update_rounded),
                             ],
                           ),
                         ),
@@ -1393,7 +1420,11 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                         // Content based on tab
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 300),
-                          child: _currentTab == 0 ? _buildRegistrationForm() : _buildManagementList(),
+                          child: _currentTab == 0
+                              ? _buildRegistrationForm()
+                              : _currentTab == 1
+                                  ? _buildManagementList()
+                                  : const AppUpdateSettingsCard(key: ValueKey(2)),
                         ),
                       ],
                     ),
@@ -1413,6 +1444,7 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
           ),
         );
       },
+    ),
     );
   }
 
@@ -1752,7 +1784,7 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
             controller: _searchController,
             style: TextStyle(color: _textColor),
             decoration: InputDecoration(
-              hintText: 'Cari nama sekolah atau domain...',
+              hintText: 'Cari nama sekolah, domain, atau email admin...',
               hintStyle: TextStyle(color: _subTextColor),
               prefixIcon: Icon(Icons.search_rounded, color: _subTextColor),
               suffixIcon: _searchQuery.isNotEmpty
@@ -1792,94 +1824,108 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
           ),
           const SizedBox(height: 20),
 
-          StreamBuilder<List<Map<String, dynamic>>>(
-            stream: schoolService.getSchoolsStream(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40),
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
-                    ),
-                  ),
-                );
-              }
-
-              if (snapshot.hasError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 40),
-                    child: Text(
-                      'Error: ${snapshot.error}',
-                      style: const TextStyle(color: Colors.redAccent),
-                    ),
-                  ),
-                );
-              }
-
-              final schools = snapshot.data ?? [];
-
-              // Filter based on search query
-              final filteredSchools = schools.where((school) {
-                final name = (school['namaSekolah'] ?? '').toString().toLowerCase();
-                final domain = (school['domain'] ?? '').toString().toLowerCase();
-                final kode = (school['kodeAdmin'] ?? '').toString().toLowerCase();
-                return name.contains(_searchQuery) || domain.contains(_searchQuery) || kode.contains(_searchQuery);
-              }).toList();
-
-              if (filteredSchools.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 40),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.search_off_rounded,
-                          size: 48,
-                          color: _subTextColor.withValues(alpha: 0.4),
+          StreamBuilder<Map<String, List<String>>>(
+            stream: _adminEmailsStream,
+            builder: (context, adminSnapshot) {
+              final adminEmailsMap = adminSnapshot.data ?? {};
+              return StreamBuilder<List<Map<String, dynamic>>>(
+                stream: _schoolsStream,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Sekolah tidak ditemukan',
-                          style: TextStyle(
-                            color: _subTextColor,
-                            fontSize: 13,
-                          ),
+                      ),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        child: Text(
+                          'Error: ${snapshot.error}',
+                          style: const TextStyle(color: Colors.redAccent),
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              }
+                      ),
+                    );
+                  }
 
-              // Pagination calculations
-              final totalItems = filteredSchools.length;
-              final totalPages = totalItems == 0 ? 1 : (totalItems / _perPage).ceil();
-              int currentPage = _currentPage;
-              if (currentPage > totalPages) currentPage = totalPages;
-              if (currentPage < 1) currentPage = 1;
+                  final schools = snapshot.data ?? [];
 
-              final startItem = totalItems == 0 ? 0 : ((currentPage - 1) * _perPage) + 1;
-              final endItem = (currentPage * _perPage < totalItems) ? (currentPage * _perPage) : totalItems;
+                  // Filter based on search query
+                  final filteredSchools = schools.where((school) {
+                    final name = (school['namaSekolah'] ?? '').toString().toLowerCase();
+                    final domain = (school['domain'] ?? '').toString().toLowerCase();
+                    final kode = (school['kodeAdmin'] ?? '').toString().toLowerCase();
+                    final emails = (adminEmailsMap[school['domain']] ?? adminEmailsMap[school['schoolId']] ?? [])
+                        .join(', ')
+                        .toLowerCase();
+                    return name.contains(_searchQuery) ||
+                        domain.contains(_searchQuery) ||
+                        kode.contains(_searchQuery) ||
+                        emails.contains(_searchQuery);
+                  }).toList();
 
-              final displayedSchools = totalItems == 0
-                  ? <Map<String, dynamic>>[]
-                  : filteredSchools.sublist(startItem - 1, endItem);
+                  if (filteredSchools.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 48,
+                              color: _subTextColor.withValues(alpha: 0.4),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Sekolah tidak ditemukan',
+                              style: TextStyle(
+                                color: _subTextColor,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildPaginationControls(totalItems, currentPage, totalPages, startItem, endItem),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: displayedSchools.length,
-                    itemBuilder: (context, index) {
-                      final school = displayedSchools[index];
-                      final schoolName = school['namaSekolah'] ?? '';
-                      final domain = school['domain'] ?? '';
-                      final kodeAdmin = school['kodeAdmin'] ?? '-';
+                  // Pagination calculations
+                  final totalItems = filteredSchools.length;
+                  final totalPages = totalItems == 0 ? 1 : (totalItems / _perPage).ceil();
+                  int currentPage = _currentPage;
+                  if (currentPage > totalPages) currentPage = totalPages;
+                  if (currentPage < 1) currentPage = 1;
+
+                  final startItem = totalItems == 0 ? 0 : ((currentPage - 1) * _perPage) + 1;
+                  final endItem = (currentPage * _perPage < totalItems) ? (currentPage * _perPage) : totalItems;
+
+                  final displayedSchools = totalItems == 0
+                      ? <Map<String, dynamic>>[]
+                      : filteredSchools.sublist(startItem - 1, endItem);
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildPaginationControls(totalItems, currentPage, totalPages, startItem, endItem),
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: displayedSchools.length,
+                        itemBuilder: (context, index) {
+                          final school = displayedSchools[index];
+                          final schoolName = school['namaSekolah'] ?? '';
+                          final domain = school['domain'] ?? '';
+                          final schoolId = school['schoolId'] ?? domain;
+                          final kodeAdmin = school['kodeAdmin'] ?? '-';
+                          final adminEmails = adminEmailsMap[domain] ?? adminEmailsMap[schoolId] ?? [];
+                          final hasAdminEmail = adminEmails.isNotEmpty;
+                          final adminEmailText = hasAdminEmail ? adminEmails.join(', ') : 'Belum terdaftar';
 
                       return Container(
                         margin: const EdgeInsets.only(bottom: 16),
@@ -1936,6 +1982,46 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      SelectableText(
+                                        'Email Admin: ',
+                                        style: TextStyle(
+                                          color: _subTextColor,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: SelectableText(
+                                          adminEmailText,
+                                          style: TextStyle(
+                                            color: hasAdminEmail
+                                                ? const Color(0xFF6366F1)
+                                                : _subTextColor,
+                                            fontWeight: hasAdminEmail ? FontWeight.w600 : FontWeight.normal,
+                                            fontStyle: hasAdminEmail ? FontStyle.normal : FontStyle.italic,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                      if (!kIsWeb && hasAdminEmail)
+                                        IconButton(
+                                          icon: Icon(Icons.copy_rounded, color: _subTextColor, size: 16),
+                                          tooltip: 'Salin Email Admin',
+                                          onPressed: () {
+                                            Clipboard.setData(ClipboardData(text: adminEmailText));
+                                            _showNotification(
+                                              title: 'Disalin',
+                                              message: 'Email admin "$adminEmailText" berhasil disalin!',
+                                              isSuccess: true,
+                                            );
+                                          },
+                                          constraints: const BoxConstraints(),
+                                          padding: const EdgeInsets.all(4),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
                                   Row(
                                     children: [
                                       SelectableText(
@@ -2272,6 +2358,8 @@ class _RegisterSchoolPageState extends State<RegisterSchoolPage> {
                     _buildPaginationControls(totalItems, currentPage, totalPages, startItem, endItem),
                   ],
                 ],
+              );
+                },
               );
             },
           ),

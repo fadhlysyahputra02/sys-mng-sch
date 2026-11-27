@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/app_auth_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../../schools/services/school_service.dart';
 import '../../teachers/pages/teacher_settings_page.dart';
@@ -147,8 +148,9 @@ class _OfficerDashboardPageState extends State<OfficerDashboardPage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
+    return DoubleBackToExit(
+      child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
           .snapshots(),
@@ -373,7 +375,8 @@ class _OfficerDashboardPageState extends State<OfficerDashboardPage> {
       },
     );
   },
-);
+),
+    );
   }
 
   Widget _buildSectionLabel(String label, IconData icon, Color color, Color textColor) {

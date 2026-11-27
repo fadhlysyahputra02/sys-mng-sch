@@ -6,6 +6,6 @@ String generateFormattedDocId(String namaLengkap) {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   final random = Random();
   final randomCode = List.generate(4, (_) => chars[random.nextInt(chars.length)]).join();
-  final cleanName = namaLengkap.trim().replaceAll('/', '-');
+  final cleanName = namaLengkap.trim().replaceAll(RegExp(r'\s+'), '').replaceAll('/', '-');
   return '$cleanName|$randomCode';
 }

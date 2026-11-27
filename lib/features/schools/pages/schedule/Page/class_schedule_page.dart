@@ -357,100 +357,229 @@ class ClassSchedulePage extends StatelessWidget {
                               ],
                             ),
                             // Data Rows
-                            ...dayDocs.map((doc) {
-                              final data = doc.data();
-                              final isIstirahat = data['jenisJadwal'] == 'istirahat';
-                              final scheduleId = doc.id;
+                            ...(() {
+                              final Map<String, List<QueryDocumentSnapshot<Map<String, dynamic>>>> groupedByTime = {};
+                              for (final doc in dayDocs) {
+                                final data = doc.data();
+                                final key = '${data['jamMulai'] ?? ''}_${data['jamSelesai'] ?? ''}';
+                                groupedByTime.putIfAbsent(key, () => []).add(doc);
+                              }
 
-                              return TableRow(
-                                decoration: BoxDecoration(
-                                  color: isIstirahat
-                                      ? const Color(0xFFF59E0B).withValues(alpha: 0.08)
-                                      : Colors.transparent,
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                                      width: 0.5,
+                              return groupedByTime.entries.map((entry) {
+                                final docsList = entry.value;
+                                if (docsList.length == 1) {
+                                  final doc = docsList.first;
+                                  final data = doc.data();
+                                  final isIstirahat = data['jenisJadwal'] == 'istirahat';
+                                  final scheduleId = doc.id;
+
+                                  return TableRow(
+                                    decoration: BoxDecoration(
+                                      color: isIstirahat
+                                          ? const Color(0xFFF59E0B).withValues(alpha: 0.08)
+                                          : Colors.transparent,
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                                          width: 0.5,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                                children: [
-                                  // Jam Cell
-                                  _buildTableCell(
-                                    '${data['jamMulai'] ?? ''} - ${data['jamSelesai'] ?? ''}',
-                                    isHeader: false,
-                                    isDark: isDark,
-                                    textStyle: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: isIstirahat ? const Color(0xFFF59E0B) : primaryColor,
-                                    ),
-                                  ),
-                                  // Mata Pelajaran Cell
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                    child: isIstirahat
-                                        ? Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
-                                              ),
-                                              child: const Text(
-                                                'Istirahat',
+                                    children: [
+                                      // Jam Cell
+                                      _buildTableCell(
+                                        '${data['jamMulai'] ?? ''} - ${data['jamSelesai'] ?? ''}',
+                                        isHeader: false,
+                                        isDark: isDark,
+                                        textStyle: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: isIstirahat ? const Color(0xFFF59E0B) : primaryColor,
+                                        ),
+                                      ),
+                                      // Mata Pelajaran Cell
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                        child: isIstirahat
+                                            ? Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                                                  ),
+                                                  child: const Text(
+                                                    'Istirahat',
+                                                    style: TextStyle(
+                                                      color: Color(0xFFF59E0B),
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+                                            : Text(
+                                                data['subjectName'] ?? '-',
                                                 style: TextStyle(
-                                                  color: Color(0xFFF59E0B),
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 11,
+                                                  color: isDark ? Colors.white : const Color(0xFF1E1B4B),
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 13,
                                                 ),
                                               ),
+                                      ),
+                                      // Guru Cell
+                                      _buildTableCell(
+                                        isIstirahat ? '-' : (data['teacherName'] ?? '-'),
+                                        isHeader: false,
+                                        isDark: isDark,
+                                      ),
+                                      // Aksi Cell
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            IconButton(
+                                              icon: const Icon(Icons.edit_rounded, color: Colors.blue, size: 20),
+                                              onPressed: () => _showAddScheduleDialog(context, existingSchedule: data, scheduleId: scheduleId),
+                                              tooltip: 'Edit Jadwal',
+                                              constraints: const BoxConstraints(),
+                                              padding: EdgeInsets.zero,
                                             ),
-                                          )
-                                        : Text(
-                                            data['subjectName'] ?? '-',
-                                            style: TextStyle(
-                                              color: isDark ? Colors.white : const Color(0xFF1E1B4B),
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 13,
+                                            const SizedBox(width: 12),
+                                            IconButton(
+                                              icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 20),
+                                              onPressed: () => _deleteSchedule(context, scheduleId),
+                                              tooltip: 'Hapus Jadwal',
+                                              constraints: const BoxConstraints(),
+                                              padding: EdgeInsets.zero,
                                             ),
-                                          ),
-                                  ),
-                                  // Guru Cell
-                                  _buildTableCell(
-                                    isIstirahat ? '-' : (data['teacherName'] ?? '-'),
-                                    isHeader: false,
-                                    isDark: isDark,
-                                  ),
-                                  // Aksi Cell
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(Icons.edit_rounded, color: Colors.blue, size: 20),
-                                          onPressed: () => _showAddScheduleDialog(context, existingSchedule: data, scheduleId: scheduleId),
-                                          tooltip: 'Edit Jadwal',
-                                          constraints: const BoxConstraints(),
-                                          padding: EdgeInsets.zero,
+                                          ],
                                         ),
-                                        const SizedBox(width: 12),
-                                        IconButton(
-                                          icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 20),
-                                          onPressed: () => _deleteSchedule(context, scheduleId),
-                                          tooltip: 'Hapus Jadwal',
-                                          constraints: const BoxConstraints(),
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                      ],
+                                      ),
+                                    ],
+                                  );
+                                }
+
+                                // Multiple docs sharing same time slot (Group / Parallel Agama)
+                                final firstData = docsList.first.data();
+                                final jamText = '${firstData['jamMulai'] ?? ''} - ${firstData['jamSelesai'] ?? ''}';
+                                final subjectNames = docsList.map((d) => d.data()['subjectName'] ?? '').where((s) => s.toString().isNotEmpty).toSet().join(', ');
+                                final teacherNames = docsList.map((d) {
+                                  final name = d.data()['teacherName'] ?? '-';
+                                  final subj = d.data()['subjectName'] ?? '';
+                                  return '$name ($subj)';
+                                }).join('\n');
+
+                                return TableRow(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                                        width: 0.5,
+                                      ),
                                     ),
                                   ),
-                                ],
-                              );
-                            }),
+                                  children: [
+                                    // Jam Cell
+                                    _buildTableCell(
+                                      jamText,
+                                      isHeader: false,
+                                      isDark: isDark,
+                                      textStyle: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: primaryColor,
+                                      ),
+                                    ),
+                                    // Mata Pelajaran Cell (Grouped)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text(
+                                                'Pendidikan Agama',
+                                                style: TextStyle(
+                                                  color: isDark ? Colors.white : const Color(0xFF1E1B4B),
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                ),
+                                                child: const Text(
+                                                  'Group',
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Color(0xFF6366F1),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            subjectNames,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: isDark ? Colors.white54 : Colors.black54,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Guru Cell (Multi-line)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                      child: Text(
+                                        teacherNames,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isDark ? Colors.white70 : const Color(0xFF1E1B4B).withValues(alpha: 0.8),
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ),
+                                    // Aksi Cell
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(Icons.edit_rounded, color: Colors.blue, size: 20),
+                                            onPressed: () => _showAddScheduleDialog(context, existingSchedule: firstData, scheduleId: docsList.first.id),
+                                            tooltip: 'Edit Jadwal',
+                                            constraints: const BoxConstraints(),
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          IconButton(
+                                            icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 20),
+                                            onPressed: () => _deleteMultipleSchedules(context, docsList),
+                                            tooltip: 'Hapus Jadwal Paralel',
+                                            constraints: const BoxConstraints(),
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              });
+                            })(),
                           ],
                         ),
                       ),
@@ -550,6 +679,106 @@ class ClassSchedulePage extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Jadwal berhasil dihapus')),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          final errorMsg = e.toString().replaceAll('Exception: ', '');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _deleteMultipleSchedules(
+    BuildContext context,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF0F0C20),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.red.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 30),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Hapus Jadwal Paralel',
+              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 18),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Apakah Anda yakin ingin menghapus ${docs.length} jadwal paralel Pendidikan Agama ini?',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13, height: 1.5),
+            ),
+          ],
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Batal', style: TextStyle(color: Colors.white)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Hapus Semua', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ) ?? false;
+
+    if (confirm && context.mounted) {
+      try {
+        final schoolId = SessionService.currentUser!.schoolId;
+        for (final doc in docs) {
+          await _service.deleteSchedule(
+            schoolId: schoolId,
+            scheduleId: doc.id,
+          );
+        }
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Jadwal paralel berhasil dihapus')),
           );
         }
       } catch (e) {

@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sys_mng_school/core/localization/app_localization.dart';
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/services/app_auth_service.dart';
 import '../../../../core/services/session_service.dart';
+import '../../../../core/widgets/double_back_to_exit.dart';
 import '../../../authentication/widgets/auth_background.dart';
 import '../../services/school_service.dart';
 import '../classes/pages/class_list_page.dart';
@@ -137,9 +139,11 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     setState(() {
       _selectedMenuIndex = index;
     });
-    final targetRoute = _getRouteFromIndex(index);
-    if (Get.currentRoute != targetRoute) {
-      Get.offNamed(targetRoute);
+    if (kIsWeb) {
+      final targetRoute = _getRouteFromIndex(index);
+      if (Get.currentRoute != targetRoute) {
+        Get.offNamed(targetRoute);
+      }
     }
   }
 
@@ -313,24 +317,28 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
       Future.microtask(() => Get.offAllNamed(AppRoutes.splash));
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    return ValueListenableBuilder<bool>(
-      valueListenable: AuthBackground.isDarkMode,
-      builder: (context, isDark, _) {
-        return ValueListenableBuilder<String>(
-          valueListenable: AppLocalization.currentLocale,
-          builder: (context, locale, _) {
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth < 850) {
-                  return _buildMobileLayout(isDark);
-                } else {
-                  return _buildDesktopLayout(isDark);
-                }
-              },
-            );
-          },
-        );
-      },
+    return DoubleBackToExit(
+      canExit: _selectedMenuIndex == 0,
+      onBlockedPop: () => _onMenuSelect(0),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: AuthBackground.isDarkMode,
+        builder: (context, isDark, _) {
+          return ValueListenableBuilder<String>(
+            valueListenable: AppLocalization.currentLocale,
+            builder: (context, locale, _) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 850) {
+                    return _buildMobileLayout(isDark);
+                  } else {
+                    return _buildDesktopLayout(isDark);
+                  }
+                },
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -1303,9 +1311,11 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
             // Welcome Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       _getGreeting(),
@@ -1328,6 +1338,8 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                     ),
                   ],
                 ),
+                ),
+                const SizedBox(width: 16),
                 // Date Display
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1372,48 +1384,41 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
             // Live counters statistics
             _buildSectionTitle(AppLocalization.isIndonesian ? 'Statistik Sekolah' : 'School Statistics', Icons.analytics_rounded, isDark),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
-                    stream: FirebaseFirestore.instance.collection('schools').doc(schoolId).collection('teachers').snapshots(),
-                    builder: (context, snapshot) {
-                      final count = snapshot.hasData ? snapshot.data!.docs.length : 0;
-                      return _buildStatCardDesktop(AppLocalization.isIndonesian ? 'Total Guru' : 'Total Teachers', '$count', Icons.person_rounded, const Color(0xFF6366F1), isDark);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
-                    stream: FirebaseFirestore.instance.collection('schools').doc(schoolId).collection('students').snapshots(),
-                    builder: (context, snapshot) {
-                      final count = snapshot.hasData ? snapshot.data!.docs.length : 0;
-                      return _buildStatCardDesktop(AppLocalization.isIndonesian ? 'Total Murid' : 'Total Students', '$count', Icons.groups_rounded, const Color(0xFF0EA5E9), isDark);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
-                    stream: FirebaseFirestore.instance.collection('schools').doc(schoolId).collection('classes').snapshots(),
-                    builder: (context, snapshot) {
-                      final count = snapshot.hasData ? snapshot.data!.docs.length : 0;
-                      return _buildStatCardDesktop(AppLocalization.isIndonesian ? 'Total Kelas' : 'Total Classes', '$count', Icons.class_rounded, const Color(0xFFF59E0B), isDark);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
-                    stream: FirebaseFirestore.instance.collection('schools').doc(schoolId).collection('subjects').snapshots(),
-                    builder: (context, snapshot) {
-                      final count = snapshot.hasData ? snapshot.data!.docs.length : 0;
-                      return _buildStatCardDesktop(AppLocalization.isIndonesian ? 'Mata Pelajaran' : 'Subjects', '$count', Icons.menu_book_rounded, const Color(0xFF10B981), isDark);
-                    },
-                  ),
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isNarrow = constraints.maxWidth < 900;
+                
+                Widget buildCard(String title, IconData icon, Color color, String collection) {
+                  return Expanded(
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: FirebaseFirestore.instance.collection('schools').doc(schoolId).collection(collection).snapshots(),
+                      builder: (context, snapshot) {
+                        final count = snapshot.hasData ? snapshot.data!.docs.length : 0;
+                        return _buildStatCardDesktop(title, '$count', icon, color, isDark);
+                      },
+                    ),
+                  );
+                }
+
+                final c1 = buildCard(AppLocalization.isIndonesian ? 'Total Guru' : 'Total Teachers', Icons.person_rounded, const Color(0xFF6366F1), 'teachers');
+                final c2 = buildCard(AppLocalization.isIndonesian ? 'Total Murid' : 'Total Students', Icons.groups_rounded, const Color(0xFF0EA5E9), 'students');
+                final c3 = buildCard(AppLocalization.isIndonesian ? 'Total Kelas' : 'Total Classes', Icons.class_rounded, const Color(0xFFF59E0B), 'classes');
+                final c4 = buildCard(AppLocalization.isIndonesian ? 'Mata Pelajaran' : 'Subjects', Icons.menu_book_rounded, const Color(0xFF10B981), 'subjects');
+
+                if (isNarrow) {
+                  return Column(
+                    children: [
+                      Row(children: [c1, const SizedBox(width: 20), c2]),
+                      const SizedBox(height: 20),
+                      Row(children: [c3, const SizedBox(width: 20), c4]),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [c1, const SizedBox(width: 20), c2, const SizedBox(width: 20), c3, const SizedBox(width: 20), c4],
+                );
+              },
             ),
 
             const SizedBox(height: 40),

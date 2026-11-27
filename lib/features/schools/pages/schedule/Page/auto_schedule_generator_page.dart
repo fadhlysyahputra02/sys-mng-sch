@@ -141,6 +141,45 @@ class _AutoScheduleGeneratorPageState extends State<AutoScheduleGeneratorPage> {
 
       final lessonSlots = daySlots.where((s) => s['type'] == 'pelajaran').toList();
 
+  bool _isAgamaSubject(String namaMapel, String kodeMapel) {
+    final name = namaMapel.toLowerCase().trim();
+    final code = kodeMapel.toLowerCase().trim();
+
+    const religionKeywords = [
+      'agama',
+      'keagamaan',
+      'islam',
+      'kristen',
+      'katolik',
+      'katholik',
+      'buddha',
+      'budha',
+      'hindu',
+      'konghucu',
+      'khonghucu',
+    ];
+
+    const religionCodes = [
+      'pai',
+      'pak',
+      'pab',
+      'pakk',
+      'pabp',
+      'pah',
+      'pakh',
+    ];
+
+    if (religionCodes.contains(code)) return true;
+
+    for (final keyword in religionKeywords) {
+      if (name.contains(keyword) || code.contains(keyword)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
       // 2. Generate for each class
       for (final c in classes) {
         final classId = c.id;
@@ -161,44 +200,81 @@ class _AutoScheduleGeneratorPageState extends State<AutoScheduleGeneratorPage> {
         final totalSubjectSlots = _days.length * _slotsPerDay;
         if (totalSubjectSlots == 0) continue;
 
-        // Partition subjects into blocks of sizes 1, 2, or 3
-        final List<Map<String, dynamic>> blocks = [];
+        // Separate subjects into religion and non-religion
+        final List<QueryDocumentSnapshot<Map<String, dynamic>>> religionSubjectDocs = [];
+        final List<QueryDocumentSnapshot<Map<String, dynamic>>> nonReligionSubjectDocs = [];
 
         for (final subject in subjects) {
-          int quota = quotas[subject.id] ?? 0;
+          final data = subject.data() as Map<String, dynamic>? ?? {};
+          final subjectId = subject.id;
+          final quota = quotas[subjectId] ?? 0;
           if (quota <= 0) continue;
 
+          final namaMapel = (data['namaMapel'] ?? '').toString();
+          final kodeMapel = (data['kodeMapel'] ?? '').toString();
+
+          if (_isAgamaSubject(namaMapel, kodeMapel)) {
+            religionSubjectDocs.add(subject as QueryDocumentSnapshot<Map<String, dynamic>>);
+          } else {
+            nonReligionSubjectDocs.add(subject as QueryDocumentSnapshot<Map<String, dynamic>>);
+          }
+        }
+
+        final List<Map<String, dynamic>> blocks = [];
+
+        // Partition non-religion subjects into blocks of sizes 1, 2, or 3
+        for (final subject in nonReligionSubjectDocs) {
+          int quota = quotas[subject.id] ?? 0;
           while (quota > 0) {
             if (quota == 4) {
               final isTwoTwo = math.Random().nextInt(100) < 98;
               if (isTwoTwo) {
-                blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject});
-                blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject});
+                blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject, 'isReligionGroup': false});
+                blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject, 'isReligionGroup': false});
               } else {
-                blocks.add({'subjectId': subject.id, 'size': 3, 'doc': subject});
-                blocks.add({'subjectId': subject.id, 'size': 1, 'doc': subject});
+                blocks.add({'subjectId': subject.id, 'size': 3, 'doc': subject, 'isReligionGroup': false});
+                blocks.add({'subjectId': subject.id, 'size': 1, 'doc': subject, 'isReligionGroup': false});
               }
               quota -= 4;
             } else if (quota == 3) {
               final isGrouped = math.Random().nextInt(100) < 80;
               if (isGrouped) {
-                blocks.add({'subjectId': subject.id, 'size': 3, 'doc': subject});
+                blocks.add({'subjectId': subject.id, 'size': 3, 'doc': subject, 'isReligionGroup': false});
                 quota -= 3;
               } else {
-                blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject});
-                blocks.add({'subjectId': subject.id, 'size': 1, 'doc': subject});
+                blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject, 'isReligionGroup': false});
+                blocks.add({'subjectId': subject.id, 'size': 1, 'doc': subject, 'isReligionGroup': false});
                 quota -= 3;
               }
             } else if (quota >= 5) {
-              blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject});
+              blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject, 'isReligionGroup': false});
               quota -= 2;
             } else if (quota == 2) {
-              blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject});
+              blocks.add({'subjectId': subject.id, 'size': 2, 'doc': subject, 'isReligionGroup': false});
               quota -= 2;
             } else {
-              blocks.add({'subjectId': subject.id, 'size': 1, 'doc': subject});
+              blocks.add({'subjectId': subject.id, 'size': 1, 'doc': subject, 'isReligionGroup': false});
               quota -= 1;
             }
+          }
+        }
+
+        // Partition religion subjects into 1 grouped block (parallel time slots)
+        if (religionSubjectDocs.isNotEmpty) {
+          int maxReligionQuota = 0;
+          for (final s in religionSubjectDocs) {
+            final q = quotas[s.id] ?? 0;
+            if (q > maxReligionQuota) maxReligionQuota = q;
+          }
+
+          while (maxReligionQuota > 0) {
+            final size = maxReligionQuota >= 2 ? 2 : 1;
+            blocks.add({
+              'isReligionGroup': true,
+              'size': size,
+              'docs': religionSubjectDocs,
+            });
+            maxReligionQuota -= size;
           }
         }
 
@@ -215,6 +291,140 @@ class _AutoScheduleGeneratorPageState extends State<AutoScheduleGeneratorPage> {
         final Set<String> teachersTeachingInThisClass = {};
 
         for (final block in blocks) {
+          if (block['isReligionGroup'] == true) {
+            final docs = block['docs'] as List<QueryDocumentSnapshot<Map<String, dynamic>>>;
+            final blockSize = block['size'] as int;
+
+            final List<Map<String, dynamic>> options = [];
+
+            for (final day in _days) {
+              bool alreadyScheduledToday = false;
+              for (final slot in lessonSlots) {
+                final sIdx = slot['slotIndex'] as int;
+                if (classGrid[day]!.containsKey(sIdx) && classGrid[day]![sIdx]?['isReligionGroup'] == true) {
+                  alreadyScheduledToday = true;
+                  break;
+                }
+              }
+              if (alreadyScheduledToday) continue;
+
+              for (int i = 0; i <= lessonSlots.length - blockSize; i++) {
+                bool fits = true;
+                for (int j = 0; j < blockSize; j++) {
+                  final slotIdx = lessonSlots[i + j]['slotIndex'] as int;
+                  if (classGrid[day]!.containsKey(slotIdx)) {
+                    fits = false;
+                    break;
+                  }
+                }
+                if (!fits) continue;
+
+                // Check if for every religion doc in docs, a free teacher can be found
+                final Map<String, String> chosenTeachers = {};
+                bool allTeachersAvailable = true;
+
+                for (final sDoc in docs) {
+                  final sId = sDoc.id;
+                  List<String> eligibleTeacherIds = eligibleTeachersBySubject[sId] ?? [];
+                  if (assignedTeacherForSubject.containsKey(sId)) {
+                    eligibleTeacherIds = [assignedTeacherForSubject[sId]!];
+                  } else {
+                    eligibleTeacherIds = eligibleTeacherIds
+                        .where((tId) => !teachersTeachingInThisClass.contains(tId))
+                        .toList();
+                  }
+
+                  String? freeTeacherId;
+                  for (final tId in eligibleTeacherIds) {
+                    bool teacherFree = true;
+                    for (int j = 0; j < blockSize; j++) {
+                      final slotIdx = lessonSlots[i + j]['slotIndex'] as int;
+                      final slotKey = '${day}_$slotIdx';
+                      if (busyTeachers[slotKey]?.contains(tId) == true) {
+                        teacherFree = false;
+                        break;
+                      }
+                    }
+                    if (teacherFree) {
+                      freeTeacherId = tId;
+                      break;
+                    }
+                  }
+
+                  if (freeTeacherId != null) {
+                    chosenTeachers[sId] = freeTeacherId;
+                  } else {
+                    if (eligibleTeacherIds.isNotEmpty) {
+                      chosenTeachers[sId] = eligibleTeacherIds.first;
+                    } else if (teachers.isNotEmpty) {
+                      chosenTeachers[sId] = teachers.first.id;
+                    } else {
+                      allTeachersAvailable = false;
+                      break;
+                    }
+                  }
+                }
+
+                if (allTeachersAvailable) {
+                  options.add({
+                    'day': day,
+                    'startIndex': i,
+                    'teachersMap': chosenTeachers,
+                  });
+                }
+              }
+            }
+
+            if (options.isNotEmpty) {
+              final opt = options[math.Random().nextInt(options.length)];
+              final day = opt['day'] as String;
+              final startIndex = opt['startIndex'] as int;
+              final teachersMap = opt['teachersMap'] as Map<String, String>;
+
+              for (int j = 0; j < blockSize; j++) {
+                final slot = lessonSlots[startIndex + j];
+                final slotIdx = slot['slotIndex'] as int;
+                final slotKey = '${day}_$slotIdx';
+
+                classGrid[day]![slotIdx] = {
+                  'jenisJadwal': 'pelajaran',
+                  'isReligionGroup': true,
+                  'hari': day,
+                  'jamMulai': slot['start'],
+                  'jamSelesai': slot['end'],
+                };
+
+                for (final sDoc in docs) {
+                  final sId = sDoc.id;
+                  final tId = teachersMap[sId] ?? '';
+                  final sData = sDoc.data();
+
+                  if (tId.isNotEmpty) {
+                    busyTeachers.putIfAbsent(slotKey, () => <String>{}).add(tId);
+                    assignedTeacherForSubject[sId] = tId;
+                    teachersTeachingInThisClass.add(tId);
+                  }
+
+                  final teacherDoc = tId.isNotEmpty ? teachers.firstWhereOrNull((t) => t.id == tId) : null;
+
+                  generatedSchedules.add({
+                    'classId': classId,
+                    'className': className,
+                    'jenisJadwal': 'pelajaran',
+                    'subjectId': sId,
+                    'subjectName': sData['namaMapel'] ?? 'Pendidikan Agama',
+                    'teacherId': tId,
+                    'teacherName': teacherDoc?.data()['nama'] ?? 'Guru Kosong',
+                    'hari': day,
+                    'jamMulai': slot['start'],
+                    'jamSelesai': slot['end'],
+                  });
+                }
+              }
+            }
+            continue;
+          }
+
           final subjectId = block['subjectId'] as String;
           final subjectDoc = block['doc'] as QueryDocumentSnapshot<Map<String, dynamic>>;
           final blockSize = block['size'] as int;
@@ -480,6 +690,10 @@ class _AutoScheduleGeneratorPageState extends State<AutoScheduleGeneratorPage> {
             } else {
               final sIdx = slot['slotIndex'] as int;
               if (classGrid[day]!.containsKey(sIdx)) {
+                if (classGrid[day]![sIdx]?['isReligionGroup'] == true) {
+                  // Religion parallel schedules already added directly to generatedSchedules
+                  continue;
+                }
                 generatedSchedules.add(classGrid[day]![sIdx]!);
               } else {
                 generatedSchedules.add({
@@ -703,7 +917,7 @@ class _AutoScheduleGeneratorPageState extends State<AutoScheduleGeneratorPage> {
                         icon: Icons.timer_rounded,
                         title: 'Durasi per Jam',
                         value: _minutesPerSlot,
-                        items: [30, 35, 40, 45, 60],
+                        items: [30, 35, 40, 45, 50, 55, 60],
                         suffix: 'Menit',
                         onChanged: (val) {
                           if (val != null) setState(() => _minutesPerSlot = val);

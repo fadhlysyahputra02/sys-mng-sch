@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../authentication/widgets/auth_background.dart';
 import '../../../authentication/widgets/theme_toggle_button.dart';
 import '../../../authentication/widgets/language_toggle_button.dart';
+import '../../../../core/config/app_version.dart';
 import '../../../../core/localization/app_localization.dart';
 import '../../../../core/services/semester_state_service.dart';
 import '../../../../core/services/session_service.dart';
@@ -1060,6 +1061,15 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage>
             },
           ),
 
+          const SizedBox(height: 24),
+          Center(
+            child: AppVersionText(
+              color: isDark
+                  ? Colors.white38
+                  : const Color(0xFF1E1B4B).withValues(alpha: 0.45),
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(height: 20),
         ],
       ),
@@ -1529,6 +1539,15 @@ class _SchoolSettingsPageState extends State<SchoolSettingsPage>
           // ── Akhiri Semester ───────────────────────────────────────
           _buildEndSemesterSection(isDark),
 
+          const SizedBox(height: 24),
+          Center(
+            child: AppVersionText(
+              color: isDark
+                  ? Colors.white38
+                  : const Color(0xFF1E1B4B).withValues(alpha: 0.45),
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(height: 20),
         ],
       ),

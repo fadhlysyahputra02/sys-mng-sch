@@ -166,6 +166,26 @@ class SchoolService {
     });
   }
 
+  // Stream all school_admin emails grouped by schoolId for super admin dashboard
+  Stream<Map<String, List<String>>> getSchoolAdminEmailsStream() {
+    return _firestore
+        .collection('users')
+        .where('role', isEqualTo: 'school_admin')
+        .snapshots()
+        .map((snapshot) {
+      final Map<String, List<String>> adminEmails = {};
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final schoolId = (data['schoolId'] ?? '').toString().trim();
+        final email = (data['email'] ?? '').toString().trim();
+        if (schoolId.isNotEmpty && email.isNotEmpty) {
+          adminEmails.putIfAbsent(schoolId, () => []).add(email);
+        }
+      }
+      return adminEmails;
+    });
+  }
+
   // Update subscription package plan of a school
   Future<void> updateSchoolPlan({
     required String domain,

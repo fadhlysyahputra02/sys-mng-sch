@@ -8,6 +8,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/services/app_auth_service.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/push_notification_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../../librarian/pages/librarian_dashboard_page.dart';
 import '../../chat/teacher_chat_selector_page.dart';
@@ -373,8 +374,9 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: AuthBackground.isDarkMode,
+    return DoubleBackToExit(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: AuthBackground.isDarkMode,
       builder: (context, isDark, _) {
         if (_isLoadingTeacher || _isLoadingSchool) {
           return Scaffold(
@@ -489,6 +491,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
           },
         );
       },
+    ),
     );
   }
 

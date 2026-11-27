@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/app_auth_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../widgets/dashboard_home_tab.dart';
 import '../widgets/book_list_tab.dart';
@@ -101,8 +102,9 @@ class _LibrarianDashboardPageState extends State<LibrarianDashboardPage> with Si
     final canGoBack = Navigator.of(context).canPop();
     final isTeacherLibrarian = user?.role == 'teacher';
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: AuthBackground.isDarkMode,
+    return DoubleBackToExit(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: AuthBackground.isDarkMode,
       builder: (context, isDark, _) {
         return ValueListenableBuilder<String>(
           valueListenable: AppLocalization.currentLocale,
@@ -253,6 +255,7 @@ class _LibrarianDashboardPageState extends State<LibrarianDashboardPage> with Si
           },
         );
       },
+    ),
     );
   }
 }

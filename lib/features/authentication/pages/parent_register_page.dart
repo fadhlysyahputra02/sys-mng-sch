@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -10,9 +11,11 @@ import '../../../core/services/notification_listener_service.dart';
 import '../../../core/services/push_notification_service.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/user_service.dart';
-import '../../authentication/widgets/auth_background.dart';
-import '../../authentication/widgets/theme_toggle_button.dart';
 import '../../parent_link/services/link_service.dart';
+import '../widgets/auth_background.dart';
+import '../widgets/theme_toggle_button.dart';
+import '../widgets/language_toggle_button.dart';
+import '../widgets/auth_illustration_panel.dart';
 
 class ParentRegisterPage extends StatefulWidget {
   const ParentRegisterPage({super.key});
@@ -229,20 +232,22 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
       valueListenable: AuthBackground.isDarkMode,
       builder: (context, isDark, _) {
         final textColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-        final subTextColor = isDark
-            ? Colors.white.withValues(alpha: 0.5)
-            : const Color(0xFF1E1B4B).withValues(alpha: 0.5);
-        final cardColor =
-            isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white;
-        final cardBorder =
-            isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06);
-        final fieldFill =
-            isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01);
-        final fieldBorder =
-            isDark ? Colors.white.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.12);
-        final labelColor = isDark
+        final subtitleColor = isDark
             ? Colors.white.withValues(alpha: 0.6)
             : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+        final cardColor = isDark ? const Color(0xFF13102B) : Colors.white;
+        final cardBorderColor = isDark
+            ? Colors.white.withValues(alpha: 0.12)
+            : Colors.black.withValues(alpha: 0.07);
+        final fieldFillColor = isDark
+            ? const Color(0xFF1C1838)
+            : const Color(0xFFF4F5F9);
+        final fieldBorderColor = isDark
+            ? Colors.white.withValues(alpha: 0.14)
+            : const Color(0xFFE2E8F0);
+        final iconMutedColor = isDark
+            ? Colors.white.withValues(alpha: 0.5)
+            : const Color(0xFF64748B);
 
         final hasUppercase = RegExp(r'[A-Z]').hasMatch(_passwordController.text);
         final hasLowercase = RegExp(r'[a-z]').hasMatch(_passwordController.text);
@@ -263,194 +268,120 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
                   await FirebaseAuth.instance.signOut();
                   SessionService.currentUser = null;
                   Get.offAllNamed(AppRoutes.login);
+                } else if (_showScanner) {
+                  setState(() => _showScanner = false);
                 } else {
-                  Navigator.pop(context);
+                  Get.offNamed(AppRoutes.login);
                 }
               },
             ),
-            actions: const [ThemeToggleButton()],
+            actions: const [
+              LanguageToggleButton(),
+              ThemeToggleButton(),
+            ],
           ),
           body: AuthBackground(
-            child: SizedBox.expand(
-              child: _showScanner
-                  ? _buildScannerView(textColor, subTextColor)
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 16,
+            child: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 880;
+
+                      return ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isWide ? 980 : 440,
+                        ),
+                        child: Container(
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            color: cardColor,
+                            borderRadius: BorderRadius.circular(32),
+                            border: Border.all(color: cardBorderColor, width: 1.2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: isDark
+                                    ? Colors.black.withValues(alpha: 0.5)
+                                    : const Color(0xFF6366F1).withValues(alpha: 0.12),
+                                blurRadius: 40,
+                                offset: const Offset(0, 16),
+                                spreadRadius: 2,
+                              ),
+                            ],
                           ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(18),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? Colors.white.withValues(alpha: 0.05)
-                                        : Colors.black.withValues(alpha: 0.03),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: cardBorder),
-                                  ),
-                                  child: Icon(
-                                    Icons.family_restroom_rounded,
-                                    size: 44,
-                                    color: textColor,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'DAFTAR ORANG TUA',
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                    color: textColor,
-                                    letterSpacing: 1.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Buat akun lalu scan QR dari anak Anda',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: subTextColor,
-                                  ),
-                                ),
-                                const SizedBox(height: 28),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                    vertical: 28,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: cardColor,
-                                    borderRadius: BorderRadius.circular(28),
-                                    border: Border.all(color: cardBorder),
-                                  ),
-                                  child: Column(
+                          child: isWide
+                              ? SizedBox(
+                                  height: 600,
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
-                                      _buildField(
-                                        controller: _namaController,
-                                        label: 'Nama Lengkap',
-                                        icon: Icons.person_rounded,
-                                        textColor: textColor,
-                                        labelColor: labelColor,
-                                        fieldFill: fieldFill,
-                                        fieldBorder: fieldBorder,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      _buildField(
-                                        controller: _emailController,
-                                        label: 'Email',
-                                        icon: Icons.email_rounded,
-                                        textColor: textColor,
-                                        labelColor: labelColor,
-                                        fieldFill: fieldFill,
-                                        fieldBorder: fieldBorder,
-                                        keyboard: TextInputType.emailAddress,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      _buildField(
-                                        controller: _passwordController,
-                                        label: 'Password',
-                                        icon: Icons.lock_rounded,
-                                        textColor: textColor,
-                                        labelColor: labelColor,
-                                        fieldFill: fieldFill,
-                                        fieldBorder: fieldBorder,
-                                        obscure: _obscurePassword,
-                                        onChanged: (val) => setState(() {}),
-                                        suffix: IconButton(
-                                          icon: Icon(
-                                            _obscurePassword
-                                                ? Icons.visibility_off_rounded
-                                                : Icons.visibility_rounded,
-                                            color: labelColor,
-                                          ),
-                                          onPressed: () => setState(
-                                            () => _obscurePassword =
-                                                !_obscurePassword,
+                                      // Left Column: Form / Scanner
+                                      Expanded(
+                                        flex: 12,
+                                        child: ClipRect(
+                                          child: SingleChildScrollView(
+                                            physics: const BouncingScrollPhysics(),
+                                            padding: const EdgeInsets.fromLTRB(36, 28, 36, 28),
+                                            child: _showScanner
+                                                ? _buildScannerPanel(textColor, subtitleColor, isDark)
+                                                : _buildParentForm(
+                                                    context: context,
+                                                    isDark: isDark,
+                                                    textColor: textColor,
+                                                    subtitleColor: subtitleColor,
+                                                    fieldFillColor: fieldFillColor,
+                                                    fieldBorderColor: fieldBorderColor,
+                                                    iconMutedColor: iconMutedColor,
+                                                    isPasswordValid: isPasswordValid,
+                                                  ),
                                           ),
                                         ),
                                       ),
-                                      _buildPasswordRequirements(_passwordController.text, isDark),
-                                      const SizedBox(height: 16),
-                                      _buildField(
-                                        controller: _confirmController,
-                                        label: 'Konfirmasi Password',
-                                        icon: Icons.lock_outline_rounded,
-                                        textColor: textColor,
-                                        labelColor: labelColor,
-                                        fieldFill: fieldFill,
-                                        fieldBorder: fieldBorder,
-                                        obscure: _obscureConfirm,
-                                        suffix: IconButton(
-                                          icon: Icon(
-                                            _obscureConfirm
-                                                ? Icons.visibility_off_rounded
-                                                : Icons.visibility_rounded,
-                                            color: labelColor,
-                                          ),
-                                          onPressed: () => setState(
-                                            () => _obscureConfirm =
-                                                !_obscureConfirm,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 24),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: ElevatedButton(
-                                          onPressed:
-                                              (_isLoading || !isPasswordValid) ? null : _registerAccount,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                const Color(0xFF8B5CF6),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 16,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                            ),
-                                          ),
-                                          child: _isLoading
-                                              ? const SizedBox(
-                                                  width: 22,
-                                                  height: 22,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    strokeWidth: 2.5,
-                                                    color: Colors.white,
-                                                  ),
-                                                )
-                                              : const Text(
-                                                  'BUAT AKUN & LANJUT SCAN QR',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    letterSpacing: 0.5,
-                                                  ),
-                                                ),
+                                      // Right Column: Organic Wave & 3D Isometric Book (STAYS STILL)
+                                      Expanded(
+                                        flex: 12,
+                                        child: AuthIllustrationPanel(
+                                          isDarkMode: isDark,
+                                          isHorizontal: true,
                                         ),
                                       ),
                                     ],
                                   ),
+                                )
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Mobile Top: Organic Curved Wave + 3D Isometric Book
+                                    AuthIllustrationPanel(
+                                      isDarkMode: isDark,
+                                      isHorizontal: false,
+                                    ),
+                                    // Mobile Bottom: Form / Scanner
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+                                      child: _showScanner
+                                          ? _buildScannerPanel(textColor, subtitleColor, isDark)
+                                          : _buildParentForm(
+                                              context: context,
+                                              isDark: isDark,
+                                              textColor: textColor,
+                                              subtitleColor: subtitleColor,
+                                              fieldFillColor: fieldFillColor,
+                                              fieldBorderColor: fieldBorderColor,
+                                              iconMutedColor: iconMutedColor,
+                                              isPasswordValid: isPasswordValid,
+                                            ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
             ),
           ),
         );
@@ -458,32 +389,330 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
     );
   }
 
-  Widget _buildScannerView(Color textColor, Color subTextColor) {
+  Widget _buildParentForm({
+    required BuildContext context,
+    required bool isDark,
+    required Color textColor,
+    required Color subtitleColor,
+    required Color fieldFillColor,
+    required Color fieldBorderColor,
+    required Color iconMutedColor,
+    required bool isPasswordValid,
+  }) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-          child: Column(
-            children: [
-              Text(
-                'Scan QR Anak',
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+        // Brand Header (Logo + System Title)
+        Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                'Buka menu "Sambungkan ke Orang Tua" di akun anak, lalu arahkan kamera ke QR.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: subTextColor, fontSize: 13),
+              child: const Icon(
+                Icons.auto_stories_rounded,
+                color: Colors.white,
+                size: 24,
               ),
-            ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'SYS MNG SCH',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  color: textColor,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        // Hero Title
+        Text(
+          'Daftar Orang Tua',
+          style: GoogleFonts.plusJakartaSans(
+            color: textColor,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+            height: 1.2,
           ),
         ),
-        Expanded(
+        const SizedBox(height: 6),
+        Text(
+          'Buat akun lalu scan QR dari anak Anda',
+          style: GoogleFonts.plusJakartaSans(
+            color: subtitleColor,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w400,
+            letterSpacing: 0.1,
+            height: 1.45,
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // Field: Nama Lengkap
+        TextField(
+          controller: _namaController,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          style: GoogleFonts.plusJakartaSans(color: textColor, fontSize: 14, fontWeight: FontWeight.w500),
+          decoration: InputDecoration(
+            hintText: 'Nama Lengkap',
+            hintStyle: GoogleFonts.plusJakartaSans(color: iconMutedColor, fontSize: 13.5),
+            prefixIcon: Icon(Icons.person_outline_rounded, color: iconMutedColor, size: 20),
+            filled: true,
+            fillColor: fieldFillColor,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: BorderSide(color: fieldBorderColor, width: 1.0),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.8),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Field: Email
+        TextField(
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          style: GoogleFonts.plusJakartaSans(color: textColor, fontSize: 14, fontWeight: FontWeight.w500),
+          decoration: InputDecoration(
+            hintText: 'Email',
+            hintStyle: GoogleFonts.plusJakartaSans(color: iconMutedColor, fontSize: 13.5),
+            prefixIcon: Icon(Icons.email_outlined, color: iconMutedColor, size: 20),
+            filled: true,
+            fillColor: fieldFillColor,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: BorderSide(color: fieldBorderColor, width: 1.0),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.8),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Field: Password
+        TextField(
+          controller: _passwordController,
+          obscureText: _obscurePassword,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => setState(() {}),
+          style: GoogleFonts.plusJakartaSans(color: textColor, fontSize: 14, fontWeight: FontWeight.w500),
+          decoration: InputDecoration(
+            hintText: 'Password',
+            hintStyle: GoogleFonts.plusJakartaSans(color: iconMutedColor, fontSize: 13.5),
+            prefixIcon: Icon(Icons.lock_outline_rounded, color: iconMutedColor, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                color: iconMutedColor,
+                size: 20,
+              ),
+              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+            ),
+            filled: true,
+            fillColor: fieldFillColor,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: BorderSide(color: fieldBorderColor, width: 1.0),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.8),
+            ),
+          ),
+        ),
+
+        _buildPasswordRequirements(_passwordController.text, isDark),
+
+        const SizedBox(height: 14),
+
+        // Field: Konfirmasi Password
+        TextField(
+          controller: _confirmController,
+          obscureText: _obscureConfirm,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) {
+            if (!_isLoading && isPasswordValid) _registerAccount();
+          },
+          style: GoogleFonts.plusJakartaSans(color: textColor, fontSize: 14, fontWeight: FontWeight.w500),
+          decoration: InputDecoration(
+            hintText: 'Konfirmasi Password',
+            hintStyle: GoogleFonts.plusJakartaSans(color: iconMutedColor, fontSize: 13.5),
+            prefixIcon: Icon(Icons.lock_outline_rounded, color: iconMutedColor, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                color: iconMutedColor,
+                size: 20,
+              ),
+              onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+            ),
+            filled: true,
+            fillColor: fieldFillColor,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: BorderSide(color: fieldBorderColor, width: 1.0),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.8),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 22),
+
+        // Action Buttons Row (Matching Login & Register Row!)
+        Row(
+          children: [
+            // Vibrant Purple/Indigo Gradient Pill Button
+            Container(
+              height: 48,
+              constraints: const BoxConstraints(minWidth: 150),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF6366F1),
+                    Color(0xFF7C3AED),
+                  ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6366F1).withValues(alpha: isDark ? 0.45 : 0.28),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ElevatedButton(
+                onPressed: (_isLoading || !isPasswordValid) ? null : _registerAccount,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : Text(
+                        'LANJUT SCAN',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            // Back to Login Button
+            TextButton(
+              onPressed: () => Get.offNamed(AppRoutes.login),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              child: Text(
+                'Masuk',
+                style: GoogleFonts.plusJakartaSans(
+                  color: const Color(0xFF8B5CF6),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Widget _buildScannerPanel(Color textColor, Color subtitleColor, bool isDark) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            IconButton(
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: textColor, size: 18),
+              onPressed: () => setState(() => _showScanner = false),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                'Scan QR Anak',
+                style: GoogleFonts.plusJakartaSans(
+                  color: textColor,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Buka menu "Sambungkan ke Orang Tua" di akun anak, lalu arahkan kamera ke QR.',
+          style: GoogleFonts.plusJakartaSans(color: subtitleColor, fontSize: 13, height: 1.4),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          height: 380,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+              width: 1.5,
+            ),
+          ),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -503,32 +732,21 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
             ],
           ),
         ),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.fromLTRB(
-            24,
-            16,
-            24,
-            16 + MediaQuery.of(context).padding.bottom,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.35),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.qr_code_scanner_rounded,
-                color: subTextColor,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'QR terdeteksi otomatis',
-                style: TextStyle(color: subTextColor, fontSize: 13),
-              ),
-            ],
-          ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.qr_code_scanner_rounded,
+              color: Color(0xFF6366F1),
+              size: 20,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'QR terdeteksi otomatis',
+              style: TextStyle(color: subtitleColor, fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+          ],
         ),
       ],
     );
@@ -542,24 +760,24 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
 
     final activeColor = const Color(0xFF10B981);
     final inactiveColor = isDark ? Colors.white38 : Colors.black38;
-    final textColor = isDark ? Colors.white70 : Colors.black87;
+    final txtColor = isDark ? Colors.white70 : Colors.black87;
 
     Widget buildItem(String label, bool isMet) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: 4),
         child: Row(
           children: [
             Icon(
               isMet ? Icons.check_circle_rounded : Icons.radio_button_off_rounded,
               color: isMet ? activeColor : inactiveColor,
-              size: 16,
+              size: 15,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isMet ? activeColor : textColor,
-                fontSize: 12,
+                color: isMet ? activeColor : txtColor,
+                fontSize: 11.5,
               ),
             ),
           ],
@@ -568,61 +786,15 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: 10, left: 6, right: 6),
+      padding: const EdgeInsets.only(top: 8, left: 4, right: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          buildItem('Memiliki huruf besar (A-Z)', hasUppercase),
-          buildItem('Memiliki huruf kecil (a-z)', hasLowercase),
-          buildItem('Memiliki angka (0-9)', hasNumber),
-          buildItem('Memiliki karakter khusus (!@#\$%^&* dll)', hasSpecialChar),
+          buildItem('Huruf besar (A-Z)', hasUppercase),
+          buildItem('Huruf kecil (a-z)', hasLowercase),
+          buildItem('Angka (0-9)', hasNumber),
+          buildItem('Karakter khusus (!@#\$%^&* dll)', hasSpecialChar),
         ],
-      ),
-    );
-  }
-
-  Widget _buildField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    required Color textColor,
-    required Color labelColor,
-    required Color fieldFill,
-    required Color fieldBorder,
-    TextInputType keyboard = TextInputType.text,
-    bool obscure = false,
-    Widget? suffix,
-    ValueChanged<String>? onChanged,
-  }) {
-    return TextField(
-      controller: controller,
-      onTap: () {
-        if (controller.selection.baseOffset != controller.selection.extentOffset) {
-          controller.selection = TextSelection.collapsed(
-            offset: controller.selection.extentOffset,
-          );
-        }
-      },
-      style: TextStyle(color: textColor),
-      keyboardType: keyboard,
-      obscureText: obscure,
-      textCapitalization: TextCapitalization.words,
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(color: labelColor),
-        prefixIcon: Icon(icon, color: labelColor),
-        suffixIcon: suffix,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: fieldBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF8B5CF6), width: 1.5),
-        ),
-        filled: true,
-        fillColor: fieldFill,
       ),
     );
   }

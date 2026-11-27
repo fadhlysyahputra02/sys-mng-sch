@@ -8,6 +8,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/services/app_auth_service.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/push_notification_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../../authentication/widgets/theme_toggle_button.dart';
 import '../../chat/widgets/chat_unread_badge.dart';
@@ -230,8 +231,9 @@ class _ParentDashboardPageState extends State<ParentDashboardPage> {
 
     final user = SessionService.currentUser!;
 
-    return ValueListenableBuilder<String>(
-      valueListenable: AppLocalization.currentLocale,
+    return DoubleBackToExit(
+      child: ValueListenableBuilder<String>(
+        valueListenable: AppLocalization.currentLocale,
       builder: (context, locale, _) {
         return ValueListenableBuilder<bool>(
           valueListenable: AuthBackground.isDarkMode,
@@ -522,6 +524,7 @@ class _ParentDashboardPageState extends State<ParentDashboardPage> {
       },
         );
       },
+    ),
     );
   }
 

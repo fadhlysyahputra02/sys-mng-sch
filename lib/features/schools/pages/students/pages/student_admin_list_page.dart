@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:sys_mng_school/core/services/session_service.dart';
 import '../../../../authentication/widgets/auth_background.dart';
 import 'package:sys_mng_school/core/localization/app_localization.dart';
@@ -39,8 +40,21 @@ class _StudentListPageState extends State<StudentListPage> {
   bool? _filterStatusRegister;
   String? _filterTempatLahir;
 
+  final ScrollController _verticalScrollController = ScrollController();
+  final ScrollController _horizontalScrollController = ScrollController();
+
   DateTime? _lastTapTime;
   int? _lastTapRowIndex;
+
+  String _formatDate(String? isoDate) {
+    if (isoDate == null || isoDate.isEmpty || isoDate == '-') return '-';
+    try {
+      final date = DateTime.parse(isoDate);
+      return DateFormat('dd MMM yyyy', 'id_ID').format(date);
+    } catch (e) {
+      return isoDate;
+    }
+  }
 
   @override
   void initState() {
@@ -55,6 +69,8 @@ class _StudentListPageState extends State<StudentListPage> {
   @override
   void dispose() {
     _searchController.dispose();
+    _verticalScrollController.dispose();
+    _horizontalScrollController.dispose();
     super.dispose();
   }
 
@@ -287,7 +303,7 @@ class _StudentListPageState extends State<StudentListPage> {
                           List<String> tempatLahirOptions = [];
 
                           if (docs.isNotEmpty) {
-                            kelasOptions = docs.map((d) => _normalizeText((d.data() as Map<String, dynamic>)['className']?.toString())).toSet().where((e) => e != '-').toList()..sort();
+                            kelasOptions = docs.map((d) => (d.data() as Map<String, dynamic>)['className']?.toString() ?? '-').toSet().where((e) => e != '-').toList()..sort();
                             angkatanOptions = docs.map((d) => _normalizeText((d.data() as Map<String, dynamic>)['angkatan']?.toString())).toSet().where((e) => e != '-').toList()..sort();
                             agamaOptions = docs.map((d) => _normalizeText((d.data() as Map<String, dynamic>)['agama']?.toString())).toSet().where((e) => e != '-').toList()..sort();
                             jalurMasukOptions = docs.map((d) => _normalizeText((d.data() as Map<String, dynamic>)['jalurMasuk']?.toString())).toSet().where((e) => e != '-').toList()..sort();
@@ -303,7 +319,7 @@ class _StudentListPageState extends State<StudentListPage> {
                             }
 
                             if (_filterKelas != null) {
-                              docs = docs.where((doc) => _normalizeText(((doc.data() as Map<String, dynamic>)['className']?.toString())) == _filterKelas).toList();
+                              docs = docs.where((doc) => ((doc.data() as Map<String, dynamic>)['className']?.toString() ?? '-') == _filterKelas).toList();
                             }
                             if (_filterAngkatan != null) {
                               docs = docs.where((doc) => _normalizeText(((doc.data() as Map<String, dynamic>)['angkatan']?.toString())) == _filterAngkatan).toList();
@@ -455,10 +471,24 @@ class _StudentListPageState extends State<StudentListPage> {
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(color: borderCol),
                                   ),
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.vertical,
+                                  child: ScrollbarTheme(
+                                    data: ScrollbarThemeData(
+                                      thumbColor: WidgetStateProperty.all(isDark ? Colors.white : Colors.black),
+                                    ),
+                                    child: Scrollbar(
+                                      controller: _verticalScrollController,
+                                    thumbVisibility: true,
+                                    trackVisibility: true,
                                     child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
+                                      controller: _verticalScrollController,
+                                      scrollDirection: Axis.vertical,
+                                      child: Scrollbar(
+                                        controller: _horizontalScrollController,
+                                        thumbVisibility: true,
+                                        trackVisibility: true,
+                                        child: SingleChildScrollView(
+                                          controller: _horizontalScrollController,
+                                          scrollDirection: Axis.horizontal,
                                       child: Theme(
                                         data: Theme.of(context).copyWith(
                                           dataTableTheme: DataTableThemeData(
@@ -654,11 +684,11 @@ class _StudentListPageState extends State<StudentListPage> {
                                               cells: [
                                                 _doubleTapCell(student['nama'] ?? '-', () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
                                                 _doubleTapCell(student['nis'] ?? '-', () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
-                                                _doubleTapCell(_normalizeText(student['className']?.toString()), () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
+                                                _doubleTapCell(student['className']?.toString() ?? '-', () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
                                                 _doubleTapCell(_normalizeText(student['angkatan']?.toString()), () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
                                                 _doubleTapCell(_normalizeText(student['agama']?.toString()), () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
                                                 _doubleTapCell(_normalizeText(student['tempatLahir']?.toString()), () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
-                                                _doubleTapCell(student['tanggalLahir'] ?? '-', () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
+                                                _doubleTapCell(_formatDate(student['tanggalLahir']), () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
                                                 _doubleTapCell(_normalizeText(student['jalurMasuk']?.toString()), () => setState(() => _selectedRowIndex = index), () => _navigateToDetail(context, student)),
                                                 DataCell(
                                                   Container(
@@ -699,9 +729,12 @@ class _StudentListPageState extends State<StudentListPage> {
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                              ),
+                                    ), // Scrollbar (horizontal)
+                                  ), // SingleChildScrollView (vertical)
+                                ), // Scrollbar (vertical)
+                              ), // ScrollbarTheme
+                            ), // Container
+                          ), // Expanded
                               _buildPaginationControls(
                                 context: context,
                                 totalItems: totalItems,

@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/app_auth_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../../schools/services/school_service.dart';
 
@@ -454,23 +455,25 @@ class _TuDashboardPageState extends State<TuDashboardPage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: AuthBackground.isDarkMode,
-      builder: (context, isDark, _) {
-        return ValueListenableBuilder<String>(
-          valueListenable: AppLocalization.currentLocale,
-          builder: (context, locale, _) {
-            final isWeb = MediaQuery.of(context).size.width > 800;
+    return DoubleBackToExit(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: AuthBackground.isDarkMode,
+        builder: (context, isDark, _) {
+          return ValueListenableBuilder<String>(
+            valueListenable: AppLocalization.currentLocale,
+            builder: (context, locale, _) {
+              final isWeb = MediaQuery.of(context).size.width > 800;
 
-        if (isWeb) {
-          return _buildWebLayout(isDark);
-        } else {
-          return _buildMobileLayout(isDark);
-        }
-      },
+          if (isWeb) {
+            return _buildWebLayout(isDark);
+          } else {
+            return _buildMobileLayout(isDark);
+          }
+        },
+      );
+    },
+  ),
     );
-  },
-);
   }
 
   Widget _buildWebLayout(bool isDark) {

@@ -78,6 +78,13 @@ service cloud.firestore {
 
     // --- SYSTEM & CONFIGURATION ---
     
+    // Konfigurasi update aplikasi dapat dibaca oleh semua user (termasuk sebelum login)
+    // dan hanya dapat diubah oleh Super Admin
+    match /config/app_update {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
     // Config sensitif seperti SMTP hanya boleh diakses via Cloud Functions atau Super Admin
     match /config/{configId} {
       allow read, write: if isSuperAdmin();

@@ -300,6 +300,15 @@ class AppLocalization {
   static String get passwordLabel =>
       isIndonesian ? 'Password' : 'Password';
 
+  static String get rememberMe =>
+      isIndonesian ? 'Ingat saya' : 'Remember me';
+
+  static String get welcomeHeroTitle =>
+      isIndonesian ? 'Selamat Datang' : 'Welcome to login system';
+
+  static String get welcomeHeroSubtitle =>
+      isIndonesian ? 'Silakan masukkan informasi akun Anda di bawah ini' : 'Sign in by entering the information below';
+
   static String get forgotPassword =>
       isIndonesian ? 'Lupa Password?' : 'Forgot Password?';
 

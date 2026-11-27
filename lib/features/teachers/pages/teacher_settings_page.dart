@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/session_service.dart';
+import '../../../core/config/app_version.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../../authentication/widgets/theme_toggle_button.dart';
 import '../../authentication/widgets/language_toggle_button.dart';
@@ -695,7 +696,16 @@ class _TeacherSettingsPageState extends State<TeacherSettingsPage> {
                               ),
                             ),
 
-                            const SizedBox(height: 40),
+                            const SizedBox(height: 28),
+                            Center(
+                              child: AppVersionText(
+                                color: isDark
+                                    ? Colors.white38
+                                    : const Color(0xFF1E1B4B).withValues(alpha: 0.45),
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
                           ],
                         ),
                       ),

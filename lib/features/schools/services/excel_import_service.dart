@@ -128,7 +128,7 @@ class ExcelImportService {
         for (int i = dataStartRowIndex; i < rowCount; i++) {
           var row = sheet.rows[i];
           processed++;
-          onProgress?.call(processed, totalRows * 2);
+          onProgress?.call((processed / 2).ceil(), totalRows);
           if (row.isEmpty) continue;
 
           String col_(int idx) => _getCellString(row, idx);
@@ -336,7 +336,7 @@ class ExcelImportService {
           'createdAt': FieldValue.serverTimestamp(),
         });
         success++;
-        onProgress?.call(totalRows + success, totalRows * 2);
+        onProgress?.call(((totalRows + success) / 2).ceil(), totalRows);
       }
 
       return ExcelImportResult(
@@ -417,7 +417,7 @@ class ExcelImportService {
         for (int i = studentDataStartRowIndex; i < rowCount; i++) {
           var row = sheet.rows[i];
           processed++;
-          onProgress?.call(processed, totalRows * 2);
+          onProgress?.call((processed / 2).ceil(), totalRows);
           if (row.isEmpty) continue;
 
           String col_(int idx) => _getCellString(row, idx);
@@ -641,7 +641,7 @@ class ExcelImportService {
           'createdAt': FieldValue.serverTimestamp(),
         });
         success++;
-        onProgress?.call(totalRows + success, totalRows * 2);
+        onProgress?.call(((totalRows + success) / 2).ceil(), totalRows);
       }
 
       return ExcelImportResult(

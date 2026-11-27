@@ -41,8 +41,18 @@ class AppPages {
   static final routes = [
     // Route untuk splash, login, dan register.
     GetPage(name: AppRoutes.splash, page: () => const SplashPage()),
-    GetPage(name: AppRoutes.login, page: () => const LoginPage()),
-    GetPage(name: AppRoutes.register, page: () => const RegisterPage()),
+    GetPage(
+      name: AppRoutes.login,
+      page: () => const LoginPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 250),
+    ),
+    GetPage(
+      name: AppRoutes.register,
+      page: () => const RegisterPage(),
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 250),
+    ),
     GetPage(name: AppRoutes.superAdmin, page: () => const RegisterSchoolPage()),
 
     // Route untuk dashboard admin sekolah.

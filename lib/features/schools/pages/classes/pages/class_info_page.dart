@@ -260,29 +260,35 @@ class ClassInfoPage extends StatelessWidget {
 
                     const SizedBox(height: 24),
 
-                    // Daftar Siswa header
-                    _sectionHeader('Daftar Siswa', Icons.groups_rounded, isDark),
-                    const SizedBox(height: 12),
-
-                    // Student list
                     Expanded(
                       child: StreamBuilder(
                         stream: _studentService.getStudentsByClass(classId),
                         builder: (context, snapshot) {
-                          if (!snapshot.hasData) {
-                            return const Center(
-                              child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0EA5E9)),
-                              ),
-                            );
-                          }
+                          final int totalStudents = snapshot.hasData ? snapshot.data!.docs.length : 0;
 
-                          final docs = List.from(snapshot.data!.docs)
-                            ..sort((a, b) {
-                              final nameA = (a.data() as Map<String, dynamic>?)?['nama']?.toString().toLowerCase() ?? '';
-                              final nameB = (b.data() as Map<String, dynamic>?)?['nama']?.toString().toLowerCase() ?? '';
-                              return nameA.compareTo(nameB);
-                            });
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Daftar Siswa header with count
+                              _sectionHeader('Daftar Siswa ($totalStudents)', Icons.groups_rounded, isDark),
+                              const SizedBox(height: 12),
+                              
+                              Expanded(
+                                child: (() {
+                                  if (!snapshot.hasData) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(
+                                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0EA5E9)),
+                                      ),
+                                    );
+                                  }
+
+                                  final docs = List.from(snapshot.data!.docs)
+                                    ..sort((a, b) {
+                                      final nameA = (a.data() as Map<String, dynamic>?)?['nama']?.toString().toLowerCase() ?? '';
+                                      final nameB = (b.data() as Map<String, dynamic>?)?['nama']?.toString().toLowerCase() ?? '';
+                                      return nameA.compareTo(nameB);
+                                    });
 
                           if (docs.isEmpty) {
                             return Center(
@@ -407,6 +413,10 @@ class ClassInfoPage extends StatelessWidget {
                                 ),
                               );
                             },
+                          );
+                                })(),
+                              ),
+                            ],
                           );
                         },
                       ),

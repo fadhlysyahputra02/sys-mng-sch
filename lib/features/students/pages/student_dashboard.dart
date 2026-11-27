@@ -10,6 +10,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/app_auth_service.dart';
 import '../../../core/services/push_notification_service.dart';
+import '../../../core/widgets/double_back_to_exit.dart';
 import '../../authentication/widgets/auth_background.dart';
 import '../../chat/student_chat_list_page.dart';
 import '../../parent_link/pages/student_link_parent_page.dart';
@@ -702,8 +703,9 @@ class _StudentDashboardState extends State<StudentDashboard>
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return ValueListenableBuilder<String>(
-      valueListenable: AppLocalization.currentLocale,
+    return DoubleBackToExit(
+      child: ValueListenableBuilder<String>(
+        valueListenable: AppLocalization.currentLocale,
       builder: (context, locale, _) {
         return ValueListenableBuilder<bool>(
           valueListenable: AuthBackground.isDarkMode,
@@ -949,6 +951,7 @@ class _StudentDashboardState extends State<StudentDashboard>
       },
         );
       },
+    ),
     );
   }
 

@@ -292,15 +292,30 @@ class ClassScheduleOverviewPage extends StatelessWidget {
                                     ...classesWithSchedule.map((doc) {
                                       final data = doc.data();
                                       final schedules = scheduleMap[doc.id] ?? [];
-                                      final firstSchedule = schedules.first;
+
+                                      final lessonSchedules = schedules.where((s) {
+                                        final jenis = (s['jenisJadwal'] ?? 'pelajaran').toString();
+                                        final sName = (s['subjectName'] ?? '').toString();
+                                        return jenis == 'pelajaran' && sName != 'Jam Kosong' && sName != 'Istirahat';
+                                      }).toList();
+
+                                      final totalJp = lessonSchedules.map((s) => '${s['hari']}_${s['jamMulai']}_${s['jamSelesai']}').toSet().length;
+
+                                      final daysOrder = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+                                      final activeDays = daysOrder.where((d) => lessonSchedules.any((s) => (s['hari'] ?? '') == d)).toList();
+                                      final daysText = activeDays.isEmpty
+                                          ? (AppLocalization.isIndonesian ? 'Belum ada jam pelajaran' : 'No active periods')
+                                          : (activeDays.length == 1 ? activeDays.first : '${activeDays.first} – ${activeDays.last}');
+
+                                      final subtitleText = AppLocalization.isIndonesian
+                                          ? '$totalJp JP / Minggu  •  $daysText'
+                                          : '$totalJp Periods / Week  •  $daysText';
 
                                       return Padding(
                                         padding: const EdgeInsets.only(bottom: 10),
                                         child: _classCard(
                                           classname: data['namaKelas'] ?? '-',
-                                          subtitle: AppLocalization.isIndonesian
-                                              ? '${schedules.length} jadwal  •  ${firstSchedule['hari'] ?? ''}, ${firstSchedule['jamMulai'] ?? ''} – ${firstSchedule['jamSelesai'] ?? ''}'
-                                              : '${schedules.length} periods  •  ${firstSchedule['hari'] ?? ''}, ${firstSchedule['jamMulai'] ?? ''} – ${firstSchedule['jamSelesai'] ?? ''}',
+                                          subtitle: subtitleText,
                                           hasSchedule: true,
                                           isDark: isDark,
                                           onTap: () {

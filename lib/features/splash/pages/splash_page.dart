@@ -215,7 +215,7 @@ class _SplashPageState extends State<SplashPage>
                   ),
                   const SizedBox(height: 32),
                   Text(
-                    'SYS MNG SCH',
+                    'SesiCermat School',
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,

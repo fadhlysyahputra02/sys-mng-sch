@@ -8,10 +8,10 @@ class AppVersion {
   AppVersion._();
 
   /// Nomor versi aplikasi utama
-  static const String version = '1.20.22';
+  static const String version = '1.20.26';
 
   /// Nomor build aplikasi
-  static const String buildNumber = '1';
+  static const String buildNumber = '4';
 
   /// Format versi sederhana dengan awalan 'v' (contoh: "v1.20.21")
   static String get displayVersion => 'v$version';
