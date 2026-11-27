@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -98,7 +99,9 @@ class AppUpdateService {
       FirebaseFirestore.instance.collection(_collection).doc(_docId);
 
   /// Memulai listener real-time untuk memantau pembaruan aplikasi.
+  /// Dinonaktifkan di Web karena pembaruan aplikasi hanya untuk platform mobile/native.
   void startListening() {
+    if (kIsWeb) return;
     _subscription?.cancel();
     _subscription = _docRef.snapshots().listen(
       (snapshot) {
@@ -171,6 +174,7 @@ class AppUpdateService {
 
   /// Dipanggil setiap kali rute GetX berubah agar dialog muncul setelah melewati SplashPage.
   void onRouteChanged(String? currentRoute) {
+    if (kIsWeb) return;
     if (currentRoute == null ||
         currentRoute.isEmpty ||
         currentRoute == AppRoutes.splash ||
@@ -184,6 +188,7 @@ class AppUpdateService {
 
   /// Mengevaluasi apakah pembaruan tersedia dan menampilkan dialog jika memenuhi syarat.
   void evaluateAndShowDialog() {
+    if (kIsWeb) return;
     final config = _latestConfig;
     if (config == null || !isUpdateAvailable(config)) return;
 
