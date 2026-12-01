@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sys_mng_school/app/routes/app_routes.dart';
 import 'package:sys_mng_school/core/services/session_service.dart';
+import 'package:sys_mng_school/core/services/user_service.dart';
 
 import '../../../../authentication/widgets/auth_background.dart';
 import '../../../../teachers/pages/teacher_daily_attendance_page.dart';
@@ -629,7 +630,7 @@ class _TeacherDetailPageState extends State<TeacherDetailPage> {
     if (newPassword == null) return;
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      await UserService().updateUserByUid(uid, {
         'tempPassword': newPassword,
       });
 

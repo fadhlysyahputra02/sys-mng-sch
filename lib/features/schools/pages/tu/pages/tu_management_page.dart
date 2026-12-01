@@ -609,7 +609,12 @@ class _TuManagementPageState extends State<TuManagementPage> {
                                   shape: BoxShape.circle,
                                   border: Border.all(color: borderCol),
                                 ),
-                                child: Icon(Icons.support_agent_rounded, size: 48, color: mutedColor),
+                                child: Image.asset(
+                                  'assets/icon/Petugas.png',
+                                  width: 52,
+                                  height: 52,
+                                  fit: BoxFit.contain,
+                                ),
                               ),
                               const SizedBox(height: 20),
                               Text(

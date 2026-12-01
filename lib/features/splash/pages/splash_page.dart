@@ -172,20 +172,24 @@ class _SplashPageState extends State<SplashPage>
       body: ValueListenableBuilder<bool>(
         valueListenable: AuthBackground.isDarkMode,
         builder: (context, isDark, _) {
-          final textColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
+          final bgColor = isDark ? const Color(0xFF0B0E14) : const Color(0xFFEDF2FA);
+          final textColor = isDark ? const Color(0xFFF8FAFC) : const Color(0xFF1E1B4B);
           final subTextColor = isDark
-              ? Colors.white.withValues(alpha: 0.5)
+              ? const Color(0xFF94A3B8)
               : const Color(0xFF1E1B4B).withValues(alpha: 0.65);
-          final iconColor = isDark ? Colors.white : const Color(0xFF6366F1);
           final logoBgColor = isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.04);
+              ? const Color(0xFF141923)
+              : Colors.white;
           final logoBorderColor = isDark
-              ? Colors.white.withValues(alpha: 0.12)
+              ? const Color(0xFF2B3447)
               : Colors.black.withValues(alpha: 0.08);
 
-          return AuthBackground(
-            child: Center(
+          return Container(
+            width: double.infinity,
+            height: double.infinity,
+            color: bgColor,
+            child: SafeArea(
+              child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -206,10 +210,11 @@ class _SplashPageState extends State<SplashPage>
                           ),
                         ],
                       ),
-                      child: Icon(
-                        Icons.school_rounded,
-                        size: 72,
-                        color: iconColor,
+                      child: Image.asset(
+                        'assets/icon/SCS.png',
+                        width: 76,
+                        height: 76,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
@@ -245,6 +250,7 @@ class _SplashPageState extends State<SplashPage>
                   const SizedBox(height: 20),
                   AppVersionText(color: subTextColor),
                 ],
+              ),
               ),
             ),
           );

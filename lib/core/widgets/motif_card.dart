@@ -40,30 +40,9 @@ class MotifCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
-        child: Stack(
-          children: [
-            // Corak motif mandala/damask (tampil di light mode maupun dark mode)
-            Positioned.fill(
-              child: Opacity(
-                opacity: isDark 
-                    ? 0.15 // Naikkan opasitas agar terlihat di atas efek glass
-                    : (gradient != null ? 0.80 : 0.75), // Diperbesar untuk light mode
-                child: Image.asset(
-                  'assets/images/motif_mandala.png',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                  // Menggunakan softLight atau overlay untuk blending natural dengan background gelap
-                  color: isDark ? Colors.white : null,
-                  colorBlendMode: isDark ? BlendMode.softLight : null,
-                ),
-              ),
-            ),
-            // Konten asli card
-            Padding(
-              padding: padding,
-              child: child,
-            ),
-          ],
+        child: Padding(
+          padding: padding,
+          child: child,
         ),
       ),
     );

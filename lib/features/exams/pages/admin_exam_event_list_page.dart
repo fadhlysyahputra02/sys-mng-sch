@@ -946,12 +946,14 @@ class AdminExamEventListPage extends StatelessWidget {
                     : Colors.black.withValues(alpha: 0.04),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.event_note_rounded,
-                size: 36,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.3)
-                    : Colors.black26,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Image.asset(
+                  'assets/icon/Ujian-Semester.png',
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
             const SizedBox(height: 20),

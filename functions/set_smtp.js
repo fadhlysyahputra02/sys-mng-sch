@@ -15,7 +15,7 @@ async function setSmtpConfig() {
       secure: true,
       user: 'fadhly.syahputra@gmail.com',
       pass: 'qbdl luoh ojmu tuep',
-      fromName: 'Admin SYS MNG SCH',
+      fromName: 'Admin SesiCermat School',
       fromEmail: 'fadhly.syahputra@gmail.com',
       logoUrl: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=100&h=100&fit=crop'
     });

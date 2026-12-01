@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sys_mng_school/core/localization/app_localization.dart';
 import '../../../../app/routes/app_routes.dart';
@@ -39,6 +40,27 @@ class SchoolAdminDashboard extends StatefulWidget {
 }
 
 class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
+  static const Color _darkBg = Color(0xFF0B0E14);
+  static const Color _lightBg = Color(0xFFEDF2FA);
+  static const Color _darkSidebarBg = Color(0xFF10141D);
+  static const Color _darkCardBg = Color(0xFF141923);
+  static const Color _darkCardMutedBg = Color(0xFF10141C);
+  static const Color _darkCardBorder = Color(0xFF222938);
+  static const Color _darkCardBorderStrong = Color(0xFF2B3447);
+  static const Color _darkDivider = Color(0xFF1E2534);
+  static const Color _darkTextPrimary = Color(0xFFF8FAFC);
+  static const Color _darkTextSecondary = Color(0xFF94A3B8);
+  static const Color _darkTextMuted = Color(0xFF64748B);
+
+  Widget _buildDashboardBackground(bool isDark, Widget child) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: isDark ? _darkBg : _lightBg,
+      child: SafeArea(child: child),
+    );
+  }
+
   String get schoolId => SessionService.currentUser?.schoolId ?? '';
   String get nama => SessionService.currentUser?.nama ?? '';
   String get email => SessionService.currentUser?.email ?? '';
@@ -48,12 +70,19 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   String? _schoolLogoBase64;
   bool _isLoadingSchool = true;
   int _selectedMenuIndex = 0;
+  final ScrollController _sidebarScrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _selectedMenuIndex = _getIndexFromRoute(Get.currentRoute);
     _loadSchoolData();
+  }
+
+  @override
+  void dispose() {
+    _sidebarScrollController.dispose();
+    super.dispose();
   }
 
   int _getIndexFromRoute(String route) {
@@ -142,7 +171,10 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     if (kIsWeb) {
       final targetRoute = _getRouteFromIndex(index);
       if (Get.currentRoute != targetRoute) {
-        Get.offNamed(targetRoute);
+        SystemNavigator.routeInformationUpdated(
+          uri: Uri.parse(targetRoute),
+          replace: true,
+        );
       }
     }
   }
@@ -174,21 +206,21 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   final List<_MenuData> _menus = const [
-    _MenuData('Manajemen Guru', Icons.school_rounded, Color(0xFFF59E0B)),
-    _MenuData('Manajemen Siswa', Icons.people_rounded, Color(0xFF3B82F6)),
-    _MenuData('Mata Pelajaran', Icons.menu_book_rounded, Color(0xFF10B981)),
-    _MenuData('Kelas', Icons.class_rounded, Color(0xFFF59E0B)),
-    _MenuData('Jadwal', Icons.calendar_today_rounded, Color(0xFFEC4899)),
-    _MenuData('Rekap Absensi', Icons.calendar_month_rounded, Color(0xFF8B5CF6)),
-    _MenuData('Rekap Nilai', Icons.grade_rounded, Color(0xFFEF4444)),
-    _MenuData('Laporan Mengajar', Icons.edit_document, Color(0xFFF59E0B)),
-    _MenuData('Notifikasi', Icons.notifications_rounded, Color(0xFFEF4444)),
-    _MenuData('Pengaturan', Icons.settings_rounded, Color(0xFF64748B)),
-    _MenuData('Petugas', Icons.security_rounded, Color(0xFF8B5CF6)),
-    _MenuData('E-Rapor', Icons.description_rounded, Color(0xFF8B5CF6)),
-    _MenuData('Pelanggaran Murid', Icons.report_problem_rounded, Color(0xFFEF4444)),
-    _MenuData('Persetujuan', Icons.edit_note_rounded, Color(0xFF10B981)),
-    _MenuData('Ujian Semester', Icons.assignment_rounded, Color(0xFF06B6D4)),
+    _MenuData('Manajemen Guru', 'assets/icon/Manajemen-Guru.png', Color(0xFFF59E0B)),
+    _MenuData('Manajemen Siswa', 'assets/icon/Manajemen-Siswa.png', Color(0xFF3B82F6)),
+    _MenuData('Mata Pelajaran', 'assets/icon/Mata-Pelajaran.png', Color(0xFF10B981)),
+    _MenuData('Kelas', 'assets/icon/Kelas.png', Color(0xFFF59E0B)),
+    _MenuData('Jadwal', 'assets/icon/Jadwal.png', Color(0xFFEC4899)),
+    _MenuData('Rekap Absensi', 'assets/icon/Rekap-Absensi.png', Color(0xFF8B5CF6)),
+    _MenuData('Rekap Nilai', 'assets/icon/Rekap-Nilai.png', Color(0xFFEF4444)),
+    _MenuData('Laporan Mengajar', 'assets/icon/Laporan-Mengajar.png', Color(0xFFF59E0B)),
+    _MenuData('Notifikasi', 'assets/icon/Notifikasi.png', Color(0xFFEF4444)),
+    _MenuData('Pengaturan', 'assets/icon/Pengaturan.png', Color(0xFF64748B)),
+    _MenuData('Petugas', 'assets/icon/Petugas.png', Color(0xFF8B5CF6)),
+    _MenuData('E-Rapor', 'assets/icon/E-Rapor.png', Color(0xFF8B5CF6)),
+    _MenuData('Pelanggaran Murid', 'assets/icon/Pelanggaran-Murid.png', Color(0xFFEF4444)),
+    _MenuData('Persetujuan', 'assets/icon/Persetujuan.png', Color(0xFF10B981)),
+    _MenuData('Ujian Semester', 'assets/icon/Ujian-Semester.png', Color(0xFF06B6D4)),
   ];
 
   String _getMenuTranslation(String originalTitle) {
@@ -347,42 +379,46 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
       final menuTitle = _getMenuTitleByIndex(_selectedMenuIndex);
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: isDark ? const Color(0xFF0F0C20) : Colors.white,
+          backgroundColor: isDark ? _darkSidebarBg : Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: isDark ? Colors.white : const Color(0xFF1E1B4B), size: 20),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: isDark ? _darkTextPrimary : const Color(0xFF1E1B4B), size: 20),
             onPressed: () => _onMenuSelect(0),
           ),
           title: Text(
             menuTitle,
             style: TextStyle(
-              color: isDark ? Colors.white : const Color(0xFF1E1B4B),
+              color: isDark ? _darkTextPrimary : const Color(0xFF1E1B4B),
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
         body: Container(
-          color: isDark ? const Color(0xFF0B081B) : const Color(0xFFF8FAFC),
+          color: isDark ? _darkBg : _lightBg,
           child: _buildDesktopContent(isDark),
         ),
       );
     }
 
-    final titleColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final iconBgColor = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05);
-    final iconColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
+    final titleColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final iconBgColor = isDark ? _darkCardBg : Colors.black.withValues(alpha: 0.05);
+    final iconBorderColor = isDark ? _darkCardBorder : Colors.transparent;
+    final iconColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
 
     return Scaffold(
-      body: AuthBackground(
-        child: RefreshIndicator(
+      backgroundColor: isDark ? _darkBg : _lightBg,
+      body: _buildDashboardBackground(
+        isDark,
+        RefreshIndicator(
           onRefresh: _loadSchoolData,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
             // SliverAppBar
             SliverAppBar(
-              backgroundColor: Colors.transparent,
+              backgroundColor: isDark ? _darkBg : _lightBg,
+              surfaceTintColor: Colors.transparent,
               elevation: 0,
               pinned: true,
               toolbarHeight: 56,
@@ -401,9 +437,15 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                   decoration: BoxDecoration(
                     color: iconBgColor,
                     shape: BoxShape.circle,
+                    border: Border.all(color: iconBorderColor),
                   ),
                   child: IconButton(
-                    icon: Icon(Icons.settings_rounded, color: iconColor, size: 20),
+                    icon: Image.asset(
+                      'assets/icon/Pengaturan.png',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                    ),
                     tooltip: AppLocalization.isIndonesian ? 'Pengaturan' : 'Settings',
                     onPressed: () async {
                       final updated = await Get.to(() => SchoolSettingsPage(schoolId: schoolId));
@@ -419,9 +461,15 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                   decoration: BoxDecoration(
                     color: iconBgColor,
                     shape: BoxShape.circle,
+                    border: Border.all(color: iconBorderColor),
                   ),
                   child: IconButton(
-                    icon: Icon(Icons.logout_rounded, color: iconColor, size: 20),
+                    icon: Image.asset(
+                      'assets/icon/Logout.png',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                    ),
                     tooltip: AppLocalization.isIndonesian ? 'Keluar' : 'Logout',
                     onPressed: _logout,
                   ),
@@ -444,17 +492,22 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                     _buildSectionTitle(AppLocalization.isIndonesian ? 'Menu Utama' : 'Main Menu', Icons.dashboard_rounded, isDark),
                     const SizedBox(height: 16),
 
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        childAspectRatio: 1.15,
-                      ),
-                      itemCount: _menus.length,
-                      itemBuilder: (_, i) => _buildMenuCard(_menus[i], isDark),
+                    Builder(
+                      builder: (context) {
+                        final mobileMenus = _menus.where((m) => m.title != 'Pengaturan').toList();
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 1.15,
+                          ),
+                          itemCount: mobileMenus.length,
+                          itemBuilder: (_, i) => _buildMenuCard(mobileMenus[i], isDark),
+                        );
+                      },
                     ),
 
                     const SizedBox(height: 40),
@@ -470,111 +523,117 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   Widget _buildMergedHeaderCard(String adminNama, String adminEmail, bool isDark) {
-    final cardColor = isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white;
-    final cardBorder = isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08);
-    final cardShadow = isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.05);
-    final titleColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final subtitleColor = isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
-    final dividerColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08);
-    final dateColor = isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final cardColor = isDark ? _darkCardBg : Colors.white;
+    final cardBorder = isDark ? _darkCardBorderStrong : Colors.black.withValues(alpha: 0.08);
+    final cardShadow = isDark ? Colors.black.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.05);
+    final titleColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final subtitleColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final dividerColor = isDark ? _darkDivider : Colors.black.withValues(alpha: 0.08);
+    final dateColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
 
-    return MotifCard(
-      isDark: isDark,
-      cardColor: cardColor,
-      cardBorderColor: cardBorder,
-      cardShadowColor: cardShadow,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // School Logo / Avatar
-              Container(
-                width: 70,
-                height: 70,
-                decoration: BoxDecoration(
-                  gradient: _schoolLogoBase64 != null
-                      ? null
-                      : const LinearGradient(
-                          colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08), width: 1.5),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: _schoolLogoBase64 != null
-                      ? Image.memory(
-                          base64Decode(_schoolLogoBase64!),
-                          fit: BoxFit.cover,
-                          width: 70,
-                          height: 70,
-                        )
-                      : const Icon(
-                          Icons.school_rounded,
-                          color: Colors.white,
-                          size: 36,
-                        ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              // School and Admin Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _isLoadingSchool
-                        ? SizedBox(
-                            height: 18,
-                            width: 140,
-                            child: LinearProgressIndicator(
-                              backgroundColor: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
-                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
-                            ),
-                          )
-                        : Text(
-                            _schoolName ?? 'Sekolah Baru',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: titleColor),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'School ID: $schoolId',
-                      style: TextStyle(
-                        fontSize: 13, 
-                        color: subtitleColor, 
-                        fontWeight: FontWeight.w500
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            // School Logo / Avatar
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                gradient: _schoolLogoBase64 != null
+                    ? null
+                    : const LinearGradient(
+                        colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                    ),
-                  ],
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isDark ? _darkCardBorderStrong : Colors.black.withValues(alpha: 0.08),
+                  width: 1.5,
                 ),
               ),
-            ],
-          ),
-          Divider(color: dividerColor, height: 1),
-          const SizedBox(height: 16),
-          // Footer: Date and System Status
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: _schoolLogoBase64 != null
+                    ? Image.memory(
+                        base64Decode(_schoolLogoBase64!),
+                        fit: BoxFit.cover,
+                        width: 70,
+                        height: 70,
+                      )
+                    : const Icon(
+                        Icons.school_rounded,
+                        color: Colors.white,
+                        size: 36,
+                      ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            // School and Admin Details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.calendar_today_rounded, size: 14, color: dateColor),
-                  const SizedBox(width: 6),
+                  _isLoadingSchool
+                      ? SizedBox(
+                          height: 18,
+                          width: 140,
+                          child: LinearProgressIndicator(
+                            backgroundColor: isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.08),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
+                          ),
+                        )
+                      : Text(
+                          _schoolName ?? 'Sekolah Baru',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: titleColor),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                  const SizedBox(height: 4),
                   Text(
-                    _getFormattedDate(),
+                    'School ID: $schoolId',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
+                      color: subtitleColor,
                       fontWeight: FontWeight.w500,
-                      color: dateColor,
                     ),
                   ),
                 ],
               ),
-              Row(
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Divider(color: dividerColor, height: 1),
+        const SizedBox(height: 16),
+        // Footer: Date and System Status
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.calendar_today_rounded, size: 14, color: dateColor),
+                const SizedBox(width: 6),
+                Text(
+                  _getFormattedDate(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: dateColor,
+                  ),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF10B981).withValues(alpha: 0.12) : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+                border: isDark ? Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)) : null,
+              ),
+              child: Row(
                 children: [
                   Container(
                     width: 6,
@@ -595,10 +654,37 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                   ),
                 ],
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    if (isDark) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: cardBorder),
+          boxShadow: [
+            BoxShadow(
+              color: cardShadow,
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: content,
+      );
+    }
+
+    return MotifCard(
+      isDark: isDark,
+      cardColor: cardColor,
+      cardBorderColor: cardBorder,
+      cardShadowColor: cardShadow,
+      child: content,
     );
   }
 
@@ -633,19 +719,19 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     ].contains(menu.title);
 
     final cardBg = isActive
-        ? (isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white)
-        : (isDark ? Colors.white.withValues(alpha: 0.015) : Colors.black.withValues(alpha: 0.015));
+        ? (isDark ? _darkCardBg : Colors.white)
+        : (isDark ? _darkCardMutedBg : Colors.black.withValues(alpha: 0.015));
 
     final cardBorder = isActive
-        ? (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06))
-        : (isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.03));
+        ? (isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.06))
+        : (isDark ? const Color(0xFF1A202C) : Colors.black.withValues(alpha: 0.03));
 
     final titleColor = isActive
-        ? (isDark ? Colors.white : const Color(0xFF1E1B4B))
-        : (isDark ? Colors.white30 : Colors.black26);
+        ? (isDark ? _darkTextPrimary : const Color(0xFF1E1B4B))
+        : (isDark ? _darkTextMuted : Colors.black26);
 
-    final upcomingBg = isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05);
-    final upcomingText = isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black.withValues(alpha: 0.4);
+    final upcomingBg = isDark ? const Color(0xFF1C2333) : Colors.black.withValues(alpha: 0.05);
+    final upcomingText = isDark ? _darkTextSecondary : Colors.black.withValues(alpha: 0.4);
 
     return Container(
       decoration: BoxDecoration(
@@ -653,7 +739,15 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: cardBorder),
         boxShadow: isDark
-            ? []
+            ? (isActive
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : [])
             : [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -675,19 +769,24 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: isActive
-                            ? menu.color.withValues(alpha: 0.15)
-                            : Colors.grey.withValues(alpha: 0.08),
+                            ? menu.color.withValues(alpha: isDark ? 0.14 : 0.15)
+                            : (isDark ? const Color(0xFF1A202C) : Colors.grey.withValues(alpha: 0.08)),
                         shape: BoxShape.circle,
+                        border: isDark && isActive
+                            ? Border.all(color: menu.color.withValues(alpha: 0.28), width: 1)
+                            : null,
                       ),
-                      child: Icon(
-                        menu.icon,
-                        color: isActive
-                            ? menu.color
-                            : (isDark ? Colors.white24 : Colors.black26),
-                        size: 28,
+                      child: Opacity(
+                        opacity: isActive ? 1.0 : 0.4,
+                        child: Image.asset(
+                          menu.iconAsset,
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -778,7 +877,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   Widget _buildDesktopLayout(bool isDark) {
-    final panelBg = isDark ? const Color(0xFF0B081B) : const Color(0xFFF8FAFC);
+    final panelBg = isDark ? _darkBg : _lightBg;
 
     return Scaffold(
       body: Row(
@@ -798,11 +897,11 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   Widget _buildSidebar(bool isDark) {
-    final sidebarBg = isDark ? const Color(0xFF110E24) : Colors.white;
-    final borderRightColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
-    final miniLogoBorder = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06);
-    final schoolNameColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final dividerColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
+    final sidebarBg = isDark ? _darkSidebarBg : Colors.white;
+    final borderRightColor = isDark ? _darkDivider : Colors.black.withValues(alpha: 0.06);
+    final miniLogoBorder = isDark ? _darkCardBorderStrong : Colors.black.withValues(alpha: 0.06);
+    final schoolNameColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final dividerColor = isDark ? _darkDivider : Colors.black.withValues(alpha: 0.06);
 
     return Container(
       width: 260,
@@ -891,39 +990,40 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
           // Sidebar Navigation Items
           Expanded(
             child: ListView(
+              controller: _sidebarScrollController,
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
                 _buildSidebarItem(AppLocalization.menuDashboard, Icons.dashboard_rounded, 0, const Color(0xFF8B5CF6), isDark),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuTeacherManagement, Icons.school_rounded, 1, const Color(0xFFF59E0B), isDark),
+                _buildSidebarItem(AppLocalization.menuTeacherManagement, Icons.school_rounded, 1, const Color(0xFFF59E0B), isDark, iconAsset: 'assets/icon/Manajemen-Guru.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuStudentManagement, Icons.people_rounded, 2, const Color(0xFF3B82F6), isDark),
+                _buildSidebarItem(AppLocalization.menuStudentManagement, Icons.people_rounded, 2, const Color(0xFF3B82F6), isDark, iconAsset: 'assets/icon/Manajemen-Siswa.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuSubjects, Icons.menu_book_rounded, 3, const Color(0xFF10B981), isDark),
+                _buildSidebarItem(AppLocalization.menuSubjects, Icons.menu_book_rounded, 3, const Color(0xFF10B981), isDark, iconAsset: 'assets/icon/Mata-Pelajaran.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuClass, Icons.class_rounded, 4, const Color(0xFFF59E0B), isDark),
+                _buildSidebarItem(AppLocalization.menuClass, Icons.class_rounded, 4, const Color(0xFFF59E0B), isDark, iconAsset: 'assets/icon/Kelas.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuSchedule, Icons.calendar_today_rounded, 5, const Color(0xFFEC4899), isDark),
+                _buildSidebarItem(AppLocalization.menuSchedule, Icons.calendar_today_rounded, 5, const Color(0xFFEC4899), isDark, iconAsset: 'assets/icon/Jadwal.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuAttendanceSummary, Icons.calendar_month_rounded, 6, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuAttendanceSummary, Icons.calendar_month_rounded, 6, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Rekap-Absensi.png'),
                 const SizedBox(height: 4),
-                 _buildSidebarItem(AppLocalization.menuNotifications, Icons.notifications_rounded, 7, const Color(0xFFEF4444), isDark),
+                _buildSidebarItem(AppLocalization.menuNotifications, Icons.notifications_rounded, 7, const Color(0xFFEF4444), isDark, iconAsset: 'assets/icon/Notifikasi.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuOfficers, Icons.security_rounded, 9, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuOfficers, Icons.security_rounded, 9, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Petugas.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuGradesSummary, Icons.grade_rounded, 10, const Color(0xFFEF4444), isDark),
+                _buildSidebarItem(AppLocalization.menuGradesSummary, Icons.grade_rounded, 10, const Color(0xFFEF4444), isDark, iconAsset: 'assets/icon/Rekap-Nilai.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuERapor, Icons.description_rounded, 11, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuERapor, Icons.description_rounded, 11, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/E-Rapor.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuStudentViolations, Icons.report_problem_rounded, 12, const Color(0xFFEF4444), isDark),
+                _buildSidebarItem(AppLocalization.menuStudentViolations, Icons.report_problem_rounded, 12, const Color(0xFFEF4444), isDark, iconAsset: 'assets/icon/Pelanggaran-Murid.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuApprovals, Icons.edit_note_rounded, 13, const Color(0xFF10B981), isDark),
+                _buildSidebarItem(AppLocalization.menuApprovals, Icons.edit_note_rounded, 13, const Color(0xFF10B981), isDark, iconAsset: 'assets/icon/Persetujuan.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuTeachingReport, Icons.edit_document, 14, const Color(0xFFF59E0B), isDark),
+                _buildSidebarItem(AppLocalization.menuTeachingReport, Icons.edit_document, 14, const Color(0xFFF59E0B), isDark, iconAsset: 'assets/icon/Laporan-Mengajar.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuSemesterExam, Icons.assignment_rounded, 15, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuSemesterExam, Icons.assignment_rounded, 15, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Ujian-Semester.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuSettings, Icons.settings_rounded, 8, const Color(0xFF64748B), isDark),
+                _buildSidebarItem(AppLocalization.menuSettings, Icons.settings_rounded, 8, const Color(0xFF64748B), isDark, iconAsset: 'assets/icon/Pengaturan.png'),
               ],
             ),
           ),
@@ -942,7 +1042,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     );
   }
 
-  Widget _buildSidebarItem(String title, IconData icon, int index, Color color, bool isDark) {
+  Widget _buildSidebarItem(String title, IconData icon, int index, Color color, bool isDark, {String? iconAsset}) {
     final bool isSelected = _selectedMenuIndex == index;
     final itemBg = isSelected ? color.withValues(alpha: isDark ? 0.15 : 0.08) : Colors.transparent;
     final itemBorder = isSelected ? color.withValues(alpha: isDark ? 0.3 : 0.2) : Colors.transparent;
@@ -966,11 +1066,19 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: iconColor,
-                size: 20,
-              ),
+              if (iconAsset != null)
+                Image.asset(
+                  iconAsset,
+                  width: 22,
+                  height: 22,
+                  fit: BoxFit.contain,
+                )
+              else
+                Icon(
+                  icon,
+                  color: iconColor,
+                  size: 20,
+                ),
               const SizedBox(width: 12),
               Text(
                 title,
@@ -1002,10 +1110,11 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.logout_rounded,
-                color: Colors.red.shade400,
-                size: 20,
+              Image.asset(
+                'assets/icon/Logout.png',
+                width: 22,
+                height: 22,
+                fit: BoxFit.contain,
               ),
               const SizedBox(width: 12),
               Text(
@@ -1064,15 +1173,15 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
 
   void _showAbsensiSelectionDialog() {
     final isDark = AuthBackground.isDarkMode.value;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final cardBg = isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white;
-    final cardBorder = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08);
+    final textColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final cardBg = isDark ? _darkCardBg : Colors.white;
+    final cardBorder = isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.08);
 
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF0F0C20) : Colors.white,
+          color: isDark ? _darkSidebarBg : Colors.white,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
@@ -1115,6 +1224,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                         ? 'Laporan & statistik kehadiran harian dan bulanan siswa'
                         : 'Daily and monthly student attendance reports & statistics',
                     icon: Icons.calendar_month_rounded,
+                    iconAsset: 'assets/icon/Rekap-Absensi-Murid.png',
                     color: const Color(0xFF8B5CF6),
                     onTap: () {
                       Get.back();
@@ -1131,6 +1241,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                         ? 'Laporan & statistik kehadiran harian dan bulanan guru'
                         : 'Daily and monthly teacher attendance reports & statistics',
                     icon: Icons.co_present_rounded,
+                    iconAsset: 'assets/icon/Rekap-Absensi-Guru.png',
                     color: const Color(0xFF6366F1),
                     onTap: () {
                       Get.back();
@@ -1154,6 +1265,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     required String title,
     required String description,
     required IconData icon,
+    String? iconAsset,
     required Color color,
     required VoidCallback onTap,
     required bool isDark,
@@ -1177,12 +1289,19 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: color, size: 24),
+                child: iconAsset != null
+                    ? Image.asset(
+                        iconAsset,
+                        width: 28,
+                        height: 28,
+                        fit: BoxFit.contain,
+                      )
+                    : Icon(icon, color: color, size: 24),
               ),
               const SizedBox(height: 16),
               Text(
@@ -1209,13 +1328,14 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   Widget _buildDesktopAbsensiOverview(bool isDark) {
-    final textColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final subTextColor = isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
-    final cardBg = isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white;
-    final cardBorder = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08);
+    final textColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final subTextColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final cardBg = isDark ? _darkCardBg : Colors.white;
+    final cardBorder = isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.08);
 
-    return AuthBackground(
-      child: Center(
+    return _buildDashboardBackground(
+      isDark,
+      Center(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Padding(
@@ -1258,6 +1378,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                             ? 'Laporan & statistik kehadiran harian dan bulanan siswa'
                             : 'Daily and monthly student attendance reports & statistics',
                         icon: Icons.calendar_month_rounded,
+                        iconAsset: 'assets/icon/Rekap-Absensi-Murid.png',
                         color: const Color(0xFF8B5CF6),
                         onTap: () => Get.to(() => const DailyRecapPage()),
                         isDark: isDark,
@@ -1273,6 +1394,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                             ? 'Laporan & statistik kehadiran harian dan bulanan guru'
                             : 'Daily and monthly teacher attendance reports & statistics',
                         icon: Icons.co_present_rounded,
+                        iconAsset: 'assets/icon/Rekap-Absensi-Guru.png',
                         color: const Color(0xFF6366F1),
                         onTap: () => Get.to(() => const AdminTeacherAttendancePage(isMonthly: false)),
                         isDark: isDark,
@@ -1291,16 +1413,17 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   Widget _buildDesktopDashboardHome(bool isDark) {
-    final greetingColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final subtitleColor = isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
-    final dateBgColor = isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white;
-    final dateBorderColor = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08);
-    final dateIconColor = isDark ? Colors.white.withValues(alpha: 0.6) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
-    final dateTextColor = isDark ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF1E1B4B);
-    final dateShadow = isDark ? Colors.transparent : Colors.black.withValues(alpha: 0.04);
+    final greetingColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final subtitleColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final dateBgColor = isDark ? _darkCardBg : Colors.white;
+    final dateBorderColor = isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.08);
+    final dateIconColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final dateTextColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final dateShadow = isDark ? Colors.black.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.04);
 
-    return AuthBackground(
-      child: RefreshIndicator(
+    return _buildDashboardBackground(
+      isDark,
+      RefreshIndicator(
         onRefresh: _loadSchoolData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -1388,22 +1511,22 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
               builder: (context, constraints) {
                 final isNarrow = constraints.maxWidth < 900;
                 
-                Widget buildCard(String title, IconData icon, Color color, String collection) {
+                Widget buildCard(String title, String iconAsset, Color color, String collection) {
                   return Expanded(
                     child: StreamBuilder<QuerySnapshot>(
                       stream: FirebaseFirestore.instance.collection('schools').doc(schoolId).collection(collection).snapshots(),
                       builder: (context, snapshot) {
                         final count = snapshot.hasData ? snapshot.data!.docs.length : 0;
-                        return _buildStatCardDesktop(title, '$count', icon, color, isDark);
+                        return _buildStatCardDesktop(title, '$count', iconAsset, color, isDark);
                       },
                     ),
                   );
                 }
 
-                final c1 = buildCard(AppLocalization.isIndonesian ? 'Total Guru' : 'Total Teachers', Icons.person_rounded, const Color(0xFF6366F1), 'teachers');
-                final c2 = buildCard(AppLocalization.isIndonesian ? 'Total Murid' : 'Total Students', Icons.groups_rounded, const Color(0xFF0EA5E9), 'students');
-                final c3 = buildCard(AppLocalization.isIndonesian ? 'Total Kelas' : 'Total Classes', Icons.class_rounded, const Color(0xFFF59E0B), 'classes');
-                final c4 = buildCard(AppLocalization.isIndonesian ? 'Mata Pelajaran' : 'Subjects', Icons.menu_book_rounded, const Color(0xFF10B981), 'subjects');
+                final c1 = buildCard(AppLocalization.isIndonesian ? 'Total Guru' : 'Total Teachers', 'assets/icon/Manajemen-Guru.png', const Color(0xFF6366F1), 'teachers');
+                final c2 = buildCard(AppLocalization.isIndonesian ? 'Total Murid' : 'Total Students', 'assets/icon/Manajemen-Siswa.png', const Color(0xFF0EA5E9), 'students');
+                final c3 = buildCard(AppLocalization.isIndonesian ? 'Total Kelas' : 'Total Classes', 'assets/icon/Kelas.png', const Color(0xFFF59E0B), 'classes');
+                final c4 = buildCard(AppLocalization.isIndonesian ? 'Mata Pelajaran' : 'Subjects', 'assets/icon/Mata-Pelajaran.png', const Color(0xFF10B981), 'subjects');
 
                 if (isNarrow) {
                   return Column(
@@ -1436,6 +1559,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                     child: _buildLiveDataPanel(
                       title: AppLocalization.isIndonesian ? 'Hadir Harian Guru' : 'Daily Teacher Attendance',
                       icon: Icons.co_present_rounded,
+                      iconAsset: 'assets/icon/Rekap-Absensi.png',
                       color: const Color(0xFF6366F1),
                       isDark: isDark,
                       onViewAll: () => Get.to(() => const AdminTeacherAttendancePage(isMonthly: false)),
@@ -1478,6 +1602,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                     child: _buildLiveDataPanel(
                       title: AppLocalization.isIndonesian ? 'Pelanggaran Siswa' : 'Student Violations',
                       icon: Icons.report_problem_rounded,
+                      iconAsset: 'assets/icon/Pelanggaran-Murid.png',
                       color: const Color(0xFFEF4444),
                       isDark: isDark,
                       onViewAll: () => Get.to(() => const AdminViolationsHistoryPage()),
@@ -1511,6 +1636,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                     child: _buildLiveDataPanel(
                       title: AppLocalization.isIndonesian ? 'Murid Terlambat' : 'Late Students',
                       icon: Icons.timer_off_rounded,
+                      iconAsset: 'assets/icon/Jadwal.png',
                       color: const Color(0xFFF59E0B),
                       isDark: isDark,
                       onViewAll: () => Get.to(() => const DailyRecapPage()),
@@ -1555,89 +1681,92 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   }
 
   Widget _buildMergedHeaderCardDesktop(bool isDark) {
-    final cardColor = isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white;
-    final cardBorder = isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08);
-    final cardShadow = isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.05);
-    final titleColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final subtitleColor = isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final cardColor = isDark ? _darkCardBg : Colors.white;
+    final cardBorder = isDark ? _darkCardBorderStrong : Colors.black.withValues(alpha: 0.08);
+    final cardShadow = isDark ? Colors.black.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.05);
+    final titleColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final subtitleColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
 
-
-    return MotifCard(
-      isDark: isDark,
-      cardColor: cardColor,
-      cardBorderColor: cardBorder,
-      cardShadowColor: cardShadow,
-      child: Row(
-        children: [
-          // School Logo / Avatar
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              gradient: _schoolLogoBase64 != null
-                  ? null
-                  : const LinearGradient(
-                      colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08), width: 1.5),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: _schoolLogoBase64 != null
-                  ? Image.memory(
-                      base64Decode(_schoolLogoBase64!),
-                      fit: BoxFit.cover,
-                      width: 80,
-                      height: 80,
-                    )
-                  : const Icon(
-                      Icons.school_rounded,
-                      color: Colors.white,
-                      size: 44,
-                    ),
-            ),
-          ),
-          const SizedBox(width: 24),
-          // School and Admin Details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _isLoadingSchool
-                    ? SizedBox(
-                        height: 24,
-                        width: 200,
-                        child: LinearProgressIndicator(
-                          backgroundColor: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
-                        ),
-                      )
-                    : Text(
-                        _schoolName ?? 'Sekolah Baru',
-                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: titleColor),
-                      ),
-                const SizedBox(height: 6),
-                Text(
-                  'School ID: $schoolId',
-                  style: TextStyle(
-                    fontSize: 13, 
-                    color: subtitleColor, 
-                    fontWeight: FontWeight.w500
+    final content = Row(
+      children: [
+        // School Logo / Avatar
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            gradient: _schoolLogoBase64 != null
+                ? null
+                : const LinearGradient(
+                    colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                ),
-              ],
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark ? _darkCardBorderStrong : Colors.black.withValues(alpha: 0.08),
+              width: 1.5,
             ),
           ),
-          const SizedBox(width: 24),
-          // Badges and System Status
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: _schoolLogoBase64 != null
+                ? Image.memory(
+                    base64Decode(_schoolLogoBase64!),
+                    fit: BoxFit.cover,
+                    width: 80,
+                    height: 80,
+                  )
+                : const Icon(
+                    Icons.school_rounded,
+                    color: Colors.white,
+                    size: 44,
+                  ),
+          ),
+        ),
+        const SizedBox(width: 24),
+        // School and Admin Details
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-              Row(
+              _isLoadingSchool
+                  ? SizedBox(
+                      height: 24,
+                      width: 200,
+                      child: LinearProgressIndicator(
+                        backgroundColor: isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.08),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
+                      ),
+                    )
+                  : Text(
+                      _schoolName ?? 'Sekolah Baru',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: titleColor),
+                    ),
+              const SizedBox(height: 6),
+              Text(
+                'School ID: $schoolId',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: subtitleColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 24),
+        // Badges and System Status
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF10B981).withValues(alpha: 0.12) : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+                border: isDark ? Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)) : null,
+              ),
+              child: Row(
                 children: [
                   Container(
                     width: 6,
@@ -1658,19 +1787,46 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                   ),
                 ],
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    if (isDark) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: cardBorder),
+          boxShadow: [
+            BoxShadow(
+              color: cardShadow,
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: content,
+      );
+    }
+
+    return MotifCard(
+      isDark: isDark,
+      cardColor: cardColor,
+      cardBorderColor: cardBorder,
+      cardShadowColor: cardShadow,
+      child: content,
     );
   }
 
-  Widget _buildStatCardDesktop(String title, String value, IconData icon, Color color, bool isDark) {
-    final cardBgColor = isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white;
-    final cardBorderColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
-    final valueColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final titleColor = isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
-    final cardShadow = isDark ? Colors.transparent : Colors.black.withValues(alpha: 0.04);
+  Widget _buildStatCardDesktop(String title, String value, String iconAsset, Color color, bool isDark) {
+    final cardBgColor = isDark ? _darkCardBg : Colors.white;
+    final cardBorderColor = isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.06);
+    final valueColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final titleColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.6);
+    final cardShadow = isDark ? Colors.black.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.04);
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -1680,28 +1836,28 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
         border: Border.all(
           color: cardBorderColor,
         ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: cardShadow,
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        boxShadow: [
+          BoxShadow(
+            color: cardShadow,
+            blurRadius: isDark ? 14 : 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: color.withValues(alpha: isDark ? 0.14 : 0.15),
               shape: BoxShape.circle,
+              border: isDark ? Border.all(color: color.withValues(alpha: 0.28), width: 1) : null,
             ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 28,
+            child: Image.asset(
+              iconAsset,
+              width: 34,
+              height: 34,
+              fit: BoxFit.contain,
             ),
           ),
           const SizedBox(width: 20),
@@ -1743,6 +1899,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
   Widget _buildLiveDataPanel({
     required String title,
     required IconData icon,
+    String? iconAsset,
     required Color color,
     required bool isDark,
     required VoidCallback onViewAll,
@@ -1750,24 +1907,22 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     required Widget Function(QueryDocumentSnapshot) itemBuilder,
     required String emptyText,
   }) {
-    final cardBg = isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white;
-    final cardBorder = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
-    final titleColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
+    final cardBg = isDark ? _darkCardBg : Colors.white;
+    final cardBorder = isDark ? _darkCardBorder : Colors.black.withValues(alpha: 0.06);
+    final titleColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
 
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: cardBorder),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        boxShadow: [
+          BoxShadow(
+            color: isDark ? Colors.black.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.04),
+            blurRadius: isDark ? 14 : 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1778,12 +1933,14 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, color: color, size: 16),
+                  child: iconAsset != null
+                      ? Image.asset(iconAsset, width: 20, height: 20, fit: BoxFit.contain)
+                      : Icon(icon, color: color, size: 16),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1816,7 +1973,7 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
           ),
           Divider(
             height: 1,
-            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? _darkDivider : Colors.black.withValues(alpha: 0.06),
           ),
           // Panel Content
           Expanded(
@@ -1842,7 +1999,13 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icon, color: color.withValues(alpha: 0.2), size: 32),
+                          if (iconAsset != null)
+                            Opacity(
+                              opacity: 0.35,
+                              child: Image.asset(iconAsset, width: 36, height: 36, fit: BoxFit.contain),
+                            )
+                          else
+                            Icon(icon, color: color.withValues(alpha: 0.2), size: 32),
                           const SizedBox(height: 8),
                           Text(
                             emptyText,
@@ -1878,8 +2041,8 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
     required Color trailingColor,
     required bool isDark,
   }) {
-    final titleColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
-    final subColor = isDark ? Colors.white.withValues(alpha: 0.45) : const Color(0xFF1E1B4B).withValues(alpha: 0.5);
+    final titleColor = isDark ? _darkTextPrimary : const Color(0xFF1E1B4B);
+    final subColor = isDark ? _darkTextSecondary : const Color(0xFF1E1B4B).withValues(alpha: 0.5);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       child: Row(
@@ -1930,12 +2093,12 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF0F0C20) : Colors.white,
+          backgroundColor: isDark ? _darkCardBg : Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
             side: BorderSide(
-              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08), 
-              width: 1.5
+              color: isDark ? _darkCardBorderStrong : Colors.black.withValues(alpha: 0.08),
+              width: 1.5,
             ),
           ),
           contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
@@ -1949,10 +2112,11 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                   color: Colors.red.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.logout_rounded,
-                  color: Colors.red,
-                  size: 36,
+                child: Image.asset(
+                  'assets/icon/Logout.png',
+                  width: 36,
+                  height: 36,
+                  fit: BoxFit.contain,
                 ),
               ),
               const SizedBox(height: 20),
@@ -2009,7 +2173,12 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
                       ),
                     ),
                     onPressed: () => Get.back(result: true),
-                    icon: const Icon(Icons.logout_rounded, size: 18),
+                    icon: Image.asset(
+                      'assets/icon/Logout.png',
+                      width: 18,
+                      height: 18,
+                      fit: BoxFit.contain,
+                    ),
                     label: Text(AppLocalization.isIndonesian ? 'Keluar' : 'Logout', style: const TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -2032,8 +2201,8 @@ class _SchoolAdminDashboardState extends State<SchoolAdminDashboard> {
 
 class _MenuData {
   final String title;
-  final IconData icon;
+  final String iconAsset;
   final Color color;
   final String? badge;
-  const _MenuData(this.title, this.icon, this.color, {this.badge});
+  const _MenuData(this.title, this.iconAsset, this.color, {this.badge});
 }

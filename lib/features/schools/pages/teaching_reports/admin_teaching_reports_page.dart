@@ -266,7 +266,12 @@ class _AdminTeachingReportsPageState extends State<AdminTeachingReportsPage> {
                                       padding: const EdgeInsets.all(40.0),
                                       child: Column(
                                         children: [
-                                          Icon(Icons.edit_document, size: 64, color: subTextColor.withValues(alpha: 0.5)),
+                                          Image.asset(
+                                            'assets/icon/Laporan-Mengajar.png',
+                                            width: 64,
+                                            height: 64,
+                                            fit: BoxFit.contain,
+                                          ),
                                           const SizedBox(height: 16),
                                           Text(
                                             AppLocalization.isIndonesian

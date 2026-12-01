@@ -285,98 +285,119 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
               child: Center(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final isWide = constraints.maxWidth >= 880;
 
+                      final cardDecoration = BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(32),
+                        border: Border.all(color: cardBorderColor, width: 1.2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: isDark
+                                ? Colors.black.withValues(alpha: 0.5)
+                                : const Color(0xFF6366F1).withValues(alpha: 0.12),
+                            blurRadius: 40,
+                            offset: const Offset(0, 16),
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      );
+
                       return ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: isWide ? 980 : 440,
+                          maxWidth: isWide ? 940 : 440,
                         ),
-                        child: Container(
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            color: cardColor,
-                            borderRadius: BorderRadius.circular(32),
-                            border: Border.all(color: cardBorderColor, width: 1.2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: isDark
-                                    ? Colors.black.withValues(alpha: 0.5)
-                                    : const Color(0xFF6366F1).withValues(alpha: 0.12),
-                                blurRadius: 40,
-                                offset: const Offset(0, 16),
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: isWide
-                              ? SizedBox(
-                                  height: 600,
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      // Left Column: Form / Scanner
-                                      Expanded(
-                                        flex: 12,
-                                        child: ClipRect(
-                                          child: SingleChildScrollView(
-                                            physics: const BouncingScrollPhysics(),
-                                            padding: const EdgeInsets.fromLTRB(36, 28, 36, 28),
-                                            child: _showScanner
-                                                ? _buildScannerPanel(textColor, subtitleColor, isDark)
-                                                : _buildParentForm(
-                                                    context: context,
-                                                    isDark: isDark,
-                                                    textColor: textColor,
-                                                    subtitleColor: subtitleColor,
-                                                    fieldFillColor: fieldFillColor,
-                                                    fieldBorderColor: fieldBorderColor,
-                                                    iconMutedColor: iconMutedColor,
-                                                    isPasswordValid: isPasswordValid,
-                                                  ),
+                        child: isWide
+                            ? Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    height: 600,
+                                    clipBehavior: Clip.antiAlias,
+                                    decoration: cardDecoration,
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        // Left Column: Form / Scanner
+                                        Expanded(
+                                          flex: 12,
+                                          child: ClipRect(
+                                            child: SingleChildScrollView(
+                                              physics: const BouncingScrollPhysics(),
+                                              padding: const EdgeInsets.fromLTRB(36, 28, 36, 28),
+                                              child: _showScanner
+                                                  ? _buildScannerPanel(textColor, subtitleColor, isDark)
+                                                  : _buildParentForm(
+                                                      context: context,
+                                                      isDark: isDark,
+                                                      textColor: textColor,
+                                                      subtitleColor: subtitleColor,
+                                                      fieldFillColor: fieldFillColor,
+                                                      fieldBorderColor: fieldBorderColor,
+                                                      iconMutedColor: iconMutedColor,
+                                                      isPasswordValid: isPasswordValid,
+                                                    ),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      // Right Column: Organic Wave & 3D Isometric Book (STAYS STILL)
-                                      Expanded(
-                                        flex: 12,
-                                        child: AuthIllustrationPanel(
-                                          isDarkMode: isDark,
-                                          isHorizontal: true,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    // Mobile Top: Organic Curved Wave + 3D Isometric Book
-                                    AuthIllustrationPanel(
-                                      isDarkMode: isDark,
-                                      isHorizontal: false,
+                                        // Right spacer for the protruding 3D book
+                                        const Expanded(flex: 10, child: SizedBox()),
+                                      ],
                                     ),
-                                    // Mobile Bottom: Form / Scanner
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-                                      child: _showScanner
-                                          ? _buildScannerPanel(textColor, subtitleColor, isDark)
-                                          : _buildParentForm(
-                                              context: context,
-                                              isDark: isDark,
-                                              textColor: textColor,
-                                              subtitleColor: subtitleColor,
-                                              fieldFillColor: fieldFillColor,
-                                              fieldBorderColor: fieldBorderColor,
-                                              iconMutedColor: iconMutedColor,
-                                              isPasswordValid: isPasswordValid,
-                                            ),
+                                  ),
+                                  // Protruding 3D Isometric Book extending outside the right edge of the card
+                                  Positioned(
+                                    right: -64,
+                                    top: 0,
+                                    bottom: 0,
+                                    width: 480,
+                                    child: AuthIllustrationPanel(
+                                      isDarkMode: isDark,
+                                      isHorizontal: true,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 64),
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Container(
+                                      clipBehavior: Clip.antiAlias,
+                                      decoration: cardDecoration,
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(24, 148, 24, 28),
+                                        child: _showScanner
+                                            ? _buildScannerPanel(textColor, subtitleColor, isDark)
+                                            : _buildParentForm(
+                                                context: context,
+                                                isDark: isDark,
+                                                textColor: textColor,
+                                                subtitleColor: subtitleColor,
+                                                fieldFillColor: fieldFillColor,
+                                                fieldBorderColor: fieldBorderColor,
+                                                iconMutedColor: iconMutedColor,
+                                                isPasswordValid: isPasswordValid,
+                                              ),
+                                      ),
+                                    ),
+                                    // Protruding 3D Isometric Book extending above the top edge of the card
+                                    Positioned(
+                                      top: -72,
+                                      left: 0,
+                                      right: 0,
+                                      child: AuthIllustrationPanel(
+                                        isDarkMode: isDark,
+                                        isHorizontal: false,
+                                      ),
                                     ),
                                   ],
                                 ),
-                        ),
+                              ),
                       );
                     },
                   ),
@@ -406,25 +427,16 @@ class _ParentRegisterPageState extends State<ParentRegisterPage> {
         // Brand Header (Logo + System Title)
         Row(
           children: [
-            Container(
+            Image.asset(
+              'assets/icon/SCS.png',
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                ),
-              ),
-              child: const Icon(
-                Icons.auto_stories_rounded,
-                color: Colors.white,
-                size: 24,
-              ),
+              fit: BoxFit.contain,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'SYS MNG SCH',
+                'SesiCermat School',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(

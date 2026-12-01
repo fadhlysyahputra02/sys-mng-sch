@@ -36,7 +36,6 @@ class ClassListPage extends StatelessWidget {
 
             final emptyBg = isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.03);
             final emptyBorder = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08);
-            final emptyIconColor = isDark ? Colors.white.withValues(alpha: 0.4) : const Color(0xFF1E1B4B).withValues(alpha: 0.4);
             final emptyTextColor = isDark ? Colors.white.withValues(alpha: 0.6) : const Color(0xFF1E1B4B).withValues(alpha: 0.7);
             final emptySubtitleColor = isDark ? Colors.white.withValues(alpha: 0.35) : const Color(0xFF1E1B4B).withValues(alpha: 0.5);
 
@@ -188,13 +187,18 @@ class ClassListPage extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(24),
+                                    padding: const EdgeInsets.all(20),
                                     decoration: BoxDecoration(
                                       color: emptyBg,
                                       shape: BoxShape.circle,
                                       border: Border.all(color: emptyBorder),
                                     ),
-                                    child: Icon(Icons.class_outlined, size: 48, color: emptyIconColor),
+                                    child: Image.asset(
+                                      'assets/icon/Kelas.png',
+                                      width: 52,
+                                      height: 52,
+                                      fit: BoxFit.contain,
+                                    ),
                                   ),
                                   const SizedBox(height: 20),
                                   Text(

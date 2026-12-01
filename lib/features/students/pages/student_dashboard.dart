@@ -794,7 +794,6 @@ class _StudentDashboardState extends State<StudentDashboard>
         final iconBgColor = isDark
             ? Colors.white.withValues(alpha: 0.1)
             : Colors.black.withValues(alpha: 0.05);
-        final iconColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
 
         return Scaffold(
           body: AuthBackground(
@@ -864,10 +863,11 @@ class _StudentDashboardState extends State<StudentDashboard>
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: Icon(
-                            Icons.notifications_rounded,
-                            color: iconColor,
-                            size: 20,
+                          icon: Image.asset(
+                            'assets/icon/Notifikasi.png',
+                            width: 22,
+                            height: 22,
+                            fit: BoxFit.contain,
                           ),
                           tooltip: 'Notifikasi',
                           onPressed: () => Get.toNamed(AppRoutes.notifications),
@@ -880,10 +880,11 @@ class _StudentDashboardState extends State<StudentDashboard>
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: Icon(
-                            Icons.settings_rounded,
-                            color: iconColor,
-                            size: 20,
+                          icon: Image.asset(
+                            'assets/icon/Pengaturan.png',
+                            width: 22,
+                            height: 22,
+                            fit: BoxFit.contain,
                           ),
                           tooltip: 'Pengaturan',
                           onPressed: () async {
@@ -900,10 +901,11 @@ class _StudentDashboardState extends State<StudentDashboard>
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: Icon(
-                            Icons.logout_rounded,
-                            color: iconColor,
-                            size: 20,
+                          icon: Image.asset(
+                            'assets/icon/Logout.png',
+                            width: 22,
+                            height: 22,
+                            fit: BoxFit.contain,
                           ),
                           tooltip: 'Keluar',
                           onPressed: () async => await _logout(),
@@ -1360,14 +1362,17 @@ class _StudentDashboardState extends State<StudentDashboard>
                     Container(
                       width: 48,
                       height: 48,
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
                         ),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.assignment_turned_in_rounded,
-                          color: Colors.white, size: 24),
+                      child: Image.asset(
+                        'assets/icon/Ujian-Semester.png',
+                        fit: BoxFit.contain,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -1436,13 +1441,13 @@ class _StudentDashboardState extends State<StudentDashboard>
             {
               'id': 'Absensi',
               'title': AppLocalization.menuAttendance,
-              'icon': Icons.qr_code_scanner_rounded,
+              'iconAsset': 'assets/icon/Absensi.png',
               'color': const Color(0xFF8B5CF6),
             },
             {
               'id': 'Nilai',
               'title': AppLocalization.menuGrades,
-              'icon': Icons.grade_rounded,
+              'iconAsset': 'assets/icon/Nilai.png',
               'color': const Color(0xFF10B981),
             },
           ]
@@ -1450,43 +1455,43 @@ class _StudentDashboardState extends State<StudentDashboard>
             {
               'id': 'Absensi',
               'title': AppLocalization.menuAttendance,
-              'icon': Icons.qr_code_scanner_rounded,
+              'iconAsset': 'assets/icon/Absensi.png',
               'color': const Color(0xFF8B5CF6),
             },
             {
               'id': 'Jadwal Saya',
               'title': AppLocalization.menuMySchedule,
-              'icon': Icons.calendar_month_rounded,
+              'iconAsset': 'assets/icon/Jadwal.png',
               'color': const Color(0xFFF59E0B),
             },
             {
               'id': 'Nilai',
               'title': AppLocalization.menuGrades,
-              'icon': Icons.grade_rounded,
+              'iconAsset': 'assets/icon/Nilai.png',
               'color': const Color(0xFF10B981),
             },
             {
               'id': 'Chat Guru',
               'title': AppLocalization.menuTeacherChat,
-              'icon': Icons.chat_rounded,
+              'iconAsset': 'assets/icon/Chat-Guru.png',
               'color': const Color(0xFFF97316),
             },
             {
               'id': 'Tugas Saya',
               'title': AppLocalization.menuMyTasks,
-              'icon': Icons.assignment_rounded,
+              'iconAsset': 'assets/icon/Tugas-Saya.png',
               'color': const Color(0xFF6366F1),
             },
             {
               'id': 'Ujian Online',
               'title': AppLocalization.menuOnlineExam,
-              'icon': Icons.quiz_rounded,
+              'iconAsset': 'assets/icon/Ujian-Semester.png',
               'color': const Color(0xFF8B5CF6),
             },
             {
               'id': 'Pelanggaran',
               'title': AppLocalization.menuViolations,
-              'icon': Icons.warning_amber_rounded,
+              'iconAsset': 'assets/icon/Pelanggaran-Murid.png',
               'color': const Color(0xFFEF4444),
             },
             {
@@ -1494,9 +1499,7 @@ class _StudentDashboardState extends State<StudentDashboard>
               'title': parentLinked
                   ? (AppLocalization.isIndonesian ? 'Sudah Terhubung' : 'Already Connected')
                   : (AppLocalization.isIndonesian ? 'Sambungkan ke Orang Tua' : 'Connect to Parent'),
-              'icon': parentLinked
-                  ? Icons.verified_rounded
-                  : Icons.family_restroom_rounded,
+              'iconAsset': 'assets/icon/Sambungkan-ke-orang-tua.png',
               'color': parentLinked
                   ? const Color(0xFF10B981)
                   : const Color(0xFF6366F1),
@@ -1504,7 +1507,7 @@ class _StudentDashboardState extends State<StudentDashboard>
             {
               'id': 'Keuangan & SPP',
               'title': AppLocalization.menuFinanceAndSPP,
-              'icon': Icons.payments_rounded,
+              'iconAsset': 'assets/icon/Keuangan&SPP.png',
               'color': const Color(0xFF10B981),
             },
           ];
@@ -1560,15 +1563,16 @@ class _StudentDashboardState extends State<StudentDashboard>
                           Builder(
                             builder: (context) {
                               final container = Container(
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: color.withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(
-                                  menu['icon'] as IconData,
-                                  color: color,
-                                  size: 32,
+                                child: Image.asset(
+                                  menu['iconAsset'] as String,
+                                  width: 38,
+                                  height: 38,
+                                  fit: BoxFit.contain,
                                 ),
                               );
 

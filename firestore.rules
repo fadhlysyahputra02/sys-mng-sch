@@ -98,14 +98,31 @@ service cloud.firestore {
       allow update, delete: if isAuthenticated() && (isOwner(uid) || isSuperAdmin());
     }
 
+    function isSchoolAdminUserUpdate() {
+      return resource != null &&
+        'schoolId' in resource.data &&
+        isSchoolAdmin(resource.data.schoolId) &&
+        (!('role' in resource.data) || resource.data.role != 'super_admin') &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'role', 'schoolId']);
+    }
+
+    function isValidTempPasswordIfPresent() {
+      return !('tempPassword' in request.resource.data) || (
+        request.resource.data.tempPassword is string &&
+        request.resource.data.tempPassword.size() >= 6 &&
+        request.resource.data.tempPassword.size() <= 128
+      );
+    }
+
     match /users/{userId} {
       // Pembacaan data user terbuka untuk pencarian pre-login, registrasi & verifikasi
       allow read: if true;
       allow create: if true;
-      allow update: if isAuthenticated() && (
+      allow update: if isAuthenticated() && isValidTempPasswordIfPresent() && (
         isOwner(userId) || 
         (resource != null && isOwner(resource.data.uid)) || 
         isOwner(request.resource.data.uid) || 
+        isSchoolAdminUserUpdate() ||
         isSuperAdmin()
       );
       allow delete: if isAuthenticated() && isSuperAdmin();

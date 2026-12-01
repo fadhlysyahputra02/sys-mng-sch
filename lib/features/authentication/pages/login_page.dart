@@ -257,6 +257,185 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  Future<void> _showWebAccessWarningModal({
+    required String title,
+    required String badgeText,
+    required String message,
+    required String tipText,
+  }) async {
+    if (!mounted) return;
+    final isDark = AuthBackground.isDarkMode.value;
+    final bgColor = isDark ? const Color(0xFF13102A) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
+    final subTextColor = isDark
+        ? Colors.white.withValues(alpha: 0.72)
+        : const Color(0xFF475569);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.08);
+    final tipBgColor = isDark
+        ? const Color(0xFF6366F1).withValues(alpha: 0.12)
+        : const Color(0xFFEEF2FF);
+    final tipBorderColor = isDark
+        ? const Color(0xFF818CF8).withValues(alpha: 0.25)
+        : const Color(0xFFC7D2FE);
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: borderColor, width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6366F1).withValues(alpha: isDark ? 0.22 : 0.14),
+                    blurRadius: 32,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.phonelink_lock_rounded,
+                      color: Colors.white,
+                      size: 34,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      badgeText,
+                      style: const TextStyle(
+                        color: Color(0xFFF59E0B),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: textColor,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: subTextColor,
+                      fontSize: 13.5,
+                      height: 1.55,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: tipBgColor,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: tipBorderColor),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.smartphone_rounded,
+                          color: Color(0xFF6366F1),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            tipText,
+                            style: GoogleFonts.poppins(
+                              color: textColor.withValues(alpha: 0.88),
+                              fontSize: 12.5,
+                              height: 1.45,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6366F1),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        AppLocalization.isIndonesian ? 'Mengerti' : 'Got It',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   // ─── LOGIN HANDLER ──────────────────────────────────────────────────────────
   Future<void> _handleLogin() async {
     final email = emailController.text.trim();
@@ -386,9 +565,55 @@ class _LoginPageState extends State<LoginPage> {
         role = 'school_admin';
       }
 
-      if (kIsWeb && role != 'super_admin' && role != 'school_admin' && role != 'teacher' && role != 'officer' && role != 'tu' && role != 'librarian') {
+      final isMobileWeb =
+          defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS;
+
+      if (kIsWeb && role == 'student' && !isMobileWeb) {
         await FirebaseAuth.instance.signOut();
-        throw ('Website access is only permitted for Admins, Teachers, Officers, TU, and Librarians.');
+        if (mounted) setState(() => _isLoading = false);
+        await _showWebAccessWarningModal(
+          badgeText: AppLocalization.isIndonesian
+              ? 'Akses Laptop / Desktop Dibatasi'
+              : 'Desktop Access Restricted',
+          title: AppLocalization.isIndonesian
+              ? 'Login Murid Khusus Melalui HP'
+              : 'Student Login Is Mobile-Only',
+          message: AppLocalization.isIndonesian
+              ? 'Akun murid tidak dapat digunakan untuk login melalui browser laptop atau komputer.'
+              : 'Student accounts cannot be used to log in from a laptop or desktop browser.',
+          tipText: AppLocalization.isIndonesian
+              ? 'Silakan buka halaman ini menggunakan browser di HP Anda atau login melalui aplikasi mobile.'
+              : 'Please open this page in your phone browser or log in using the mobile app.',
+        );
+        return;
+      }
+
+      if (kIsWeb &&
+          role != 'super_admin' &&
+          role != 'school_admin' &&
+          role != 'teacher' &&
+          role != 'officer' &&
+          role != 'tu' &&
+          role != 'librarian' &&
+          role != 'student') {
+        await FirebaseAuth.instance.signOut();
+        if (mounted) setState(() => _isLoading = false);
+        await _showWebAccessWarningModal(
+          badgeText: AppLocalization.isIndonesian
+              ? 'Akses Website Terbatas'
+              : 'Restricted Web Access',
+          title: AppLocalization.isIndonesian
+              ? 'Akun Tidak Diizinkan di Website'
+              : 'Account Not Permitted on Website',
+          message: AppLocalization.isIndonesian
+              ? 'Akses website hanya diperuntukkan bagi Admin, Guru, Officer, TU, Pustakawan, dan Murid (via HP).'
+              : 'Website access is only permitted for Admins, Teachers, Officers, TU, Librarians, and Students (on mobile).',
+          tipText: AppLocalization.isIndonesian
+              ? 'Silakan gunakan aplikasi mobile untuk masuk menggunakan akun Anda.'
+              : 'Please use the mobile app to sign in with your account.',
+        );
+        return;
       }
 
       if (!mounted) return;
@@ -1105,95 +1330,116 @@ class _LoginPageState extends State<LoginPage> {
           child: Center(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth >= 880;
 
+                  final cardDecoration = BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: cardBorderColor, width: 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isDark
+                            ? Colors.black.withValues(alpha: 0.5)
+                            : const Color(0xFF6366F1).withValues(alpha: 0.12),
+                        blurRadius: 40,
+                        offset: const Offset(0, 16),
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  );
+
                   return ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: isWide ? 980 : 440,
+                      maxWidth: isWide ? 940 : 440,
                     ),
-                    child: Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(32),
-                        border: Border.all(color: cardBorderColor, width: 1.2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: isDark
-                                ? Colors.black.withValues(alpha: 0.5)
-                                : const Color(0xFF6366F1).withValues(alpha: 0.12),
-                            blurRadius: 40,
-                            offset: const Offset(0, 16),
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: isWide
-                          ? SizedBox(
-                              height: 600,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  // Left Column: Form with Smooth Slide Transition ONLY
-                                  Expanded(
-                                    flex: 12,
-                                    child: ClipRect(
-                                      child: SingleChildScrollView(
-                                        controller: _scrollController,
-                                        physics: const BouncingScrollPhysics(),
-                                        padding: const EdgeInsets.fromLTRB(36, 28, 36, 28),
-                                        child: _buildSlidingFormSwitcher(
-                                          context: context,
-                                          isDark: isDark,
-                                          textColor: textColor,
-                                          subtitleColor: subtitleColor,
-                                          fieldFillColor: fieldFillColor,
-                                          fieldBorderColor: fieldBorderColor,
-                                          labelColor: labelColor,
-                                          iconMutedColor: iconMutedColor,
+                    child: isWide
+                        ? Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                height: 600,
+                                clipBehavior: Clip.antiAlias,
+                                decoration: cardDecoration,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    // Left Column: Form with Smooth Slide Transition ONLY
+                                    Expanded(
+                                      flex: 12,
+                                      child: ClipRect(
+                                        child: SingleChildScrollView(
+                                          controller: _scrollController,
+                                          physics: const BouncingScrollPhysics(),
+                                          padding: const EdgeInsets.fromLTRB(36, 28, 36, 28),
+                                          child: _buildSlidingFormSwitcher(
+                                            context: context,
+                                            isDark: isDark,
+                                            textColor: textColor,
+                                            subtitleColor: subtitleColor,
+                                            fieldFillColor: fieldFillColor,
+                                            fieldBorderColor: fieldBorderColor,
+                                            labelColor: labelColor,
+                                            iconMutedColor: iconMutedColor,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  // Right Column: Organic Wave & 3D Isometric Book (COMPLETELY STILL & ALIVE!)
-                                  Expanded(
-                                    flex: 12,
-                                    child: AuthIllustrationPanel(
-                                      isDarkMode: isDark,
-                                      isHorizontal: true,
+                                    // Right spacer for the protruding 3D book
+                                    const Expanded(flex: 10, child: SizedBox()),
+                                  ],
+                                ),
+                              ),
+                              // Protruding 3D Isometric Book extending outside the right edge of the card
+                              Positioned(
+                                right: -64,
+                                top: 0,
+                                bottom: 0,
+                                width: 480,
+                                child: AuthIllustrationPanel(
+                                  isDarkMode: isDark,
+                                  isHorizontal: true,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 64),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: cardDecoration,
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(24, 148, 24, 28),
+                                    child: _buildSlidingFormSwitcher(
+                                      context: context,
+                                      isDark: isDark,
+                                      textColor: textColor,
+                                      subtitleColor: subtitleColor,
+                                      fieldFillColor: fieldFillColor,
+                                      fieldBorderColor: fieldBorderColor,
+                                      labelColor: labelColor,
+                                      iconMutedColor: iconMutedColor,
                                     ),
                                   ),
-                                ],
-                              ),
-                            )
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Mobile Top: Organic Curved Wave + 3D Isometric Book (STAYS STILL)
-                                AuthIllustrationPanel(
-                                  isDarkMode: isDark,
-                                  isHorizontal: false,
                                 ),
-                                // Mobile Bottom: Sliding Form ONLY
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-                                  child: _buildSlidingFormSwitcher(
-                                    context: context,
-                                    isDark: isDark,
-                                    textColor: textColor,
-                                    subtitleColor: subtitleColor,
-                                    fieldFillColor: fieldFillColor,
-                                    fieldBorderColor: fieldBorderColor,
-                                    labelColor: labelColor,
-                                    iconMutedColor: iconMutedColor,
+                                // Protruding 3D Isometric Book extending above the top edge of the card
+                                Positioned(
+                                  top: -72,
+                                  left: 0,
+                                  right: 0,
+                                  child: AuthIllustrationPanel(
+                                    isDarkMode: isDark,
+                                    isHorizontal: false,
                                   ),
                                 ),
                               ],
                             ),
-                    ),
+                          ),
                   );
                 },
               ),
@@ -1341,7 +1587,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                _schoolName ?? 'SYS MNG SCH',
+                _schoolName ?? 'SesiCermat School',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
@@ -1675,8 +1921,8 @@ class _LoginPageState extends State<LoginPage> {
             Expanded(
               child: Text(
                 _selectedSekolah != null
-                    ? (_selectedSekolah!['namaSekolah'] ?? 'SYS MNG SCH')
-                    : (_schoolName ?? 'SYS MNG SCH'),
+                    ? (_selectedSekolah!['namaSekolah'] ?? 'SesiCermat School')
+                    : (_schoolName ?? 'SesiCermat School'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
@@ -2161,20 +2407,11 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildDefaultLogo() {
-    return Container(
+    return Image.asset(
+      'assets/icon/SCS.png',
       width: 44,
       height: 44,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-        ),
-      ),
-      child: const Icon(
-        Icons.auto_stories_rounded,
-        color: Colors.white,
-        size: 24,
-      ),
+      fit: BoxFit.contain,
     );
   }
 }

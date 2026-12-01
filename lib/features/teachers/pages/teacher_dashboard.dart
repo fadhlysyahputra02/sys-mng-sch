@@ -504,7 +504,6 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
     final iconBgColor = isDark
         ? Colors.white.withValues(alpha: 0.1)
         : Colors.black.withValues(alpha: 0.05);
-    final iconColor = isDark ? Colors.white : const Color(0xFF1E1B4B);
 
     return Scaffold(
       body: AuthBackground(
@@ -621,10 +620,11 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                                       shape: BoxShape.circle,
                                     ),
                                     child: IconButton(
-                                      icon: Icon(
-                                        Icons.notifications_rounded,
-                                        color: iconColor,
-                                        size: 20,
+                                      icon: Image.asset(
+                                        'assets/icon/Notifikasi.png',
+                                        width: 22,
+                                        height: 22,
+                                        fit: BoxFit.contain,
                                       ),
                                       tooltip: 'Notifikasi',
                                       onPressed: () => Get.toNamed(
@@ -639,10 +639,11 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                                       shape: BoxShape.circle,
                                     ),
                                     child: IconButton(
-                                      icon: Icon(
-                                        Icons.settings_rounded,
-                                        color: iconColor,
-                                        size: 20,
+                                      icon: Image.asset(
+                                        'assets/icon/Pengaturan.png',
+                                        width: 22,
+                                        height: 22,
+                                        fit: BoxFit.contain,
                                       ),
                                       tooltip: 'Pengaturan',
                                       onPressed: () async {
@@ -663,10 +664,11 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                                       shape: BoxShape.circle,
                                     ),
                                     child: IconButton(
-                                      icon: Icon(
-                                        Icons.logout_rounded,
-                                        color: iconColor,
-                                        size: 20,
+                                      icon: Image.asset(
+                                        'assets/icon/Logout.png',
+                                        width: 22,
+                                        height: 22,
+                                        fit: BoxFit.contain,
                                       ),
                                       tooltip: AppLocalization.logout,
                                       onPressed: () =>
@@ -702,6 +704,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                                               value: teacherClassIds.length
                                                   .toString(),
                                               icon: Icons.class_rounded,
+                                              iconAsset: 'assets/icon/Kelas.png',
                                               color: const Color(
                                                 0xFF6366F1,
                                               ),
@@ -715,6 +718,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                                               value: teacherSubjects.length
                                                   .toString(),
                                               icon: Icons.menu_book_rounded,
+                                              iconAsset: 'assets/icon/Mata-Pelajaran.png',
                                               color: const Color(
                                                 0xFF10B981,
                                               ),
@@ -1231,6 +1235,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
     required String title,
     required String value,
     required IconData icon,
+    String? iconAsset,
     required Color color,
     required bool isDark,
   }) {
@@ -1267,7 +1272,10 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 28),
+          if (iconAsset != null)
+            Image.asset(iconAsset, width: 32, height: 32, fit: BoxFit.contain)
+          else
+            Icon(icon, color: color, size: 28),
           const SizedBox(height: 12),
           Text(
             value,
@@ -1436,8 +1444,11 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                                 ),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Icon(Icons.assignment_turned_in_rounded,
-                                  color: Colors.white, size: 24),
+                              padding: const EdgeInsets.all(8),
+                              child: Image.asset(
+                                'assets/icon/Ujian-Semester.png',
+                                fit: BoxFit.contain,
+                              ),
                             ),
                             // Red dot badge jika ada soal belum dibuat
                             if (hasMissingQuestions)
@@ -1746,6 +1757,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'id': 'teaching_schedule',
         'title': AppLocalization.menuTeachingSchedule,
         'icon': Icons.calendar_month_rounded,
+        'iconAsset': 'assets/icon/Jadwal.png',
         'color': const Color(0xFFF59E0B),
       },
       if (waliKelasClasses.isNotEmpty) ...[
@@ -1753,6 +1765,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
           'id': 'student_list',
           'title': AppLocalization.menuStudentList,
           'icon': Icons.groups_rounded,
+          'iconAsset': 'assets/icon/Manajemen-Siswa.png',
           'color': const Color(0xFF0EA5E9),
         },
       ],
@@ -1760,12 +1773,14 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'id': 'student_attendance',
         'title': AppLocalization.menuStudentAttendance,
         'icon': Icons.fact_check_rounded,
+        'iconAsset': 'assets/icon/Rekap-Absensi-Murid.png',
         'color': const Color(0xFF10B981),
       },
       {
         'id': 'daily_attendance',
         'title': AppLocalization.menuDailyAttendance,
         'icon': Icons.co_present_rounded,
+        'iconAsset': 'assets/icon/Absensi.png',
         'color': const Color(0xFF6366F1),
       },
       if (isGateOfficer) ...[
@@ -1773,6 +1788,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
           'id': 'scan_daily_attendance',
           'title': AppLocalization.menuScanDailyAttendance,
           'icon': Icons.qr_code_scanner_rounded,
+          'iconAsset': 'assets/icon/Scan-Absensi.png',
           'color': const Color(0xFF10B981),
         },
       ],
@@ -1781,6 +1797,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
           'id': 'library_dashboard',
           'title': AppLocalization.menuLibraryDashboard,
           'icon': Icons.menu_book_rounded,
+          'iconAsset': 'assets/icon/Perpustakaan.png',
           'color': const Color(0xFF6366F1),
         },
       ],
@@ -1788,18 +1805,21 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'id': 'input_grades',
         'title': AppLocalization.menuInputGrades,
         'icon': Icons.grade_rounded,
+        'iconAsset': 'assets/icon/Nilai.png',
         'color': const Color(0xFF8B5CF6),
       },
       {
         'id': 'task_management',
         'title': AppLocalization.menuTaskManagement,
         'icon': Icons.assignment_rounded,
+        'iconAsset': 'assets/icon/Tugas-Saya.png',
         'color': const Color(0xFF3B82F6),
       },
       {
         'id': 'online_exam',
         'title': AppLocalization.menuOnlineExam,
         'icon': Icons.quiz_rounded,
+        'iconAsset': 'assets/icon/Ujian-Semester.png',
         'color': const Color(0xFF8B5CF6),
       },
 
@@ -1807,30 +1827,35 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'id': 'chat',
         'title': AppLocalization.menuChat,
         'icon': Icons.chat_rounded,
+        'iconAsset': 'assets/icon/Chat-Guru.png',
         'color': const Color(0xFF8B5CF6),
       },
       {
         'id': 'reports_and_cards',
         'title': AppLocalization.menuReportsAndCards,
         'icon': Icons.bar_chart_rounded,
+        'iconAsset': 'assets/icon/E-Rapor.png',
         'color': const Color(0xFFEC4899),
       },
       {
         'id': 'student_permit',
         'title': AppLocalization.menuStudentPermit,
         'icon': Icons.mark_email_read_rounded,
+        'iconAsset': 'assets/icon/Surat-Izin.png',
         'color': const Color(0xFF8B5CF6),
       },
       {
         'id': 'notifications',
         'title': AppLocalization.menuNotifications,
         'icon': Icons.campaign_rounded,
+        'iconAsset': 'assets/icon/Notifikasi.png',
         'color': const Color(0xFFEF4444),
       },
       {
         'id': 'input_violation',
         'title': AppLocalization.menuInputViolation,
         'icon': Icons.report_problem_rounded,
+        'iconAsset': 'assets/icon/Pelanggaran-Murid.png',
         'color': const Color(0xFFEF4444),
       },
 
@@ -1838,6 +1863,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'id': 'realtime_control',
         'title': AppLocalization.menuRealtimeControl,
         'icon': Icons.settings_remote_rounded,
+        'iconAsset': 'assets/icon/Realtime-Control.png',
         'color': const Color(0xFF84CC16),
       },
 
@@ -1845,6 +1871,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'id': 'profile_settings',
         'title': AppLocalization.menuProfileSettings,
         'icon': Icons.manage_accounts_rounded,
+        'iconAsset': 'assets/icon/Pengaturan.png',
         'color': const Color(0xFF64748B),
         'badge': null,
       },
@@ -2021,17 +2048,25 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                       children: [
                         Builder(
                           builder: (context) {
+                            final iconAsset = menu['iconAsset'] as String?;
                             final container = Container(
-                              padding: const EdgeInsets.all(16),
+                              padding: EdgeInsets.all(iconAsset != null ? 12 : 16),
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                menu['icon'] as IconData,
-                                color: color,
-                                size: 32,
-                              ),
+                              child: iconAsset != null
+                                  ? Image.asset(
+                                      iconAsset,
+                                      width: 38,
+                                      height: 38,
+                                      fit: BoxFit.contain,
+                                    )
+                                  : Icon(
+                                      menu['icon'] as IconData,
+                                      color: color,
+                                      size: 32,
+                                    ),
                             );
 
                             if (menu['title'] == 'Chat' && _teacherDocId != null) {
@@ -2329,46 +2364,46 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
               children: [
                 _buildSidebarItem(AppLocalization.menuDashboard, Icons.dashboard_rounded, 0, const Color(0xFF8B5CF6), isDark),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuTeachingSchedule, Icons.calendar_month_rounded, 1, const Color(0xFFF59E0B), isDark),
+                _buildSidebarItem(AppLocalization.menuTeachingSchedule, Icons.calendar_month_rounded, 1, const Color(0xFFF59E0B), isDark, iconAsset: 'assets/icon/Jadwal.png'),
                 if (waliKelasClasses.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  _buildSidebarItem(AppLocalization.menuStudentList, Icons.groups_rounded, 17, const Color(0xFF0EA5E9), isDark),
+                  _buildSidebarItem(AppLocalization.menuStudentList, Icons.groups_rounded, 17, const Color(0xFF0EA5E9), isDark, iconAsset: 'assets/icon/Manajemen-Siswa.png'),
                 ],
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuStudentAttendance, Icons.fact_check_rounded, 2, const Color(0xFF10B981), isDark),
+                _buildSidebarItem(AppLocalization.menuStudentAttendance, Icons.fact_check_rounded, 2, const Color(0xFF10B981), isDark, iconAsset: 'assets/icon/Rekap-Absensi-Murid.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuDailyAttendance, Icons.co_present_rounded, 3, const Color(0xFF6366F1), isDark),
+                _buildSidebarItem(AppLocalization.menuDailyAttendance, Icons.co_present_rounded, 3, const Color(0xFF6366F1), isDark, iconAsset: 'assets/icon/Absensi.png'),
                 if (isGateOfficer) ...[
                   const SizedBox(height: 4),
-                  _buildSidebarItem(AppLocalization.menuScanDailyAttendance, Icons.qr_code_scanner_rounded, 13, const Color(0xFF10B981), isDark, isGateOfficer: isGateOfficer),
+                  _buildSidebarItem(AppLocalization.menuScanDailyAttendance, Icons.qr_code_scanner_rounded, 13, const Color(0xFF10B981), isDark, isGateOfficer: isGateOfficer, iconAsset: 'assets/icon/Scan-Absensi.png'),
                 ],
                 if (isLibrarian) ...[
                   const SizedBox(height: 4),
-                  _buildSidebarItem(AppLocalization.menuLibrary, Icons.menu_book_rounded, 14, const Color(0xFF8B5CF6), isDark),
+                  _buildSidebarItem(AppLocalization.menuLibrary, Icons.menu_book_rounded, 14, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Perpustakaan.png'),
                 ],
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuInputGrades, Icons.grade_rounded, 4, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuInputGrades, Icons.grade_rounded, 4, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Nilai.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuTaskManagement, Icons.assignment_rounded, 5, const Color(0xFF3B82F6), isDark),
+                _buildSidebarItem(AppLocalization.menuTaskManagement, Icons.assignment_rounded, 5, const Color(0xFF3B82F6), isDark, iconAsset: 'assets/icon/Tugas-Saya.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuOnlineExam, Icons.quiz_rounded, 6, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuOnlineExam, Icons.quiz_rounded, 6, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Ujian-Semester.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuSemesterExam, Icons.assignment_rounded, 15, const Color(0xFF8B5CF6), isDark),
+                _buildSidebarItem(AppLocalization.menuSemesterExam, Icons.assignment_rounded, 15, const Color(0xFF8B5CF6), isDark, iconAsset: 'assets/icon/Ujian-Semester.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuRealtimeControl, Icons.settings_remote_rounded, 7, const Color(0xFF84CC16), isDark),
+                _buildSidebarItem(AppLocalization.menuRealtimeControl, Icons.settings_remote_rounded, 7, const Color(0xFF84CC16), isDark, iconAsset: 'assets/icon/Realtime-Control.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuChat, Icons.chat_rounded, 8, const Color(0xFF8B5CF6), isDark, isChat: true),
+                _buildSidebarItem(AppLocalization.menuChat, Icons.chat_rounded, 8, const Color(0xFF8B5CF6), isDark, isChat: true, iconAsset: 'assets/icon/Chat-Guru.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuReportsAndCards, Icons.bar_chart_rounded, 9, const Color(0xFFEC4899), isDark),
+                _buildSidebarItem(AppLocalization.menuReportsAndCards, Icons.bar_chart_rounded, 9, const Color(0xFFEC4899), isDark, iconAsset: 'assets/icon/E-Rapor.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuStudentPermit, Icons.mark_email_read_rounded, 10, const Color(0xFF8B5CF6), isDark, isPermit: true),
+                _buildSidebarItem(AppLocalization.menuStudentPermit, Icons.mark_email_read_rounded, 10, const Color(0xFF8B5CF6), isDark, isPermit: true, iconAsset: 'assets/icon/Surat-Izin.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuInputViolation, Icons.report_problem_rounded, 12, const Color(0xFFEF4444), isDark),
+                _buildSidebarItem(AppLocalization.menuInputViolation, Icons.report_problem_rounded, 12, const Color(0xFFEF4444), isDark, iconAsset: 'assets/icon/Pelanggaran-Murid.png'),
                 const SizedBox(height: 4),
-                _buildSidebarItem(AppLocalization.menuNotifications, Icons.notifications_rounded, 16, const Color(0xFFEF4444), isDark),
+                _buildSidebarItem(AppLocalization.menuNotifications, Icons.notifications_rounded, 16, const Color(0xFFEF4444), isDark, iconAsset: 'assets/icon/Notifikasi.png'),
                 const SizedBox(height: 4),
 
-                _buildSidebarItem(AppLocalization.menuProfileSettings, Icons.settings_rounded, 11, const Color(0xFF64748B), isDark),
+                _buildSidebarItem(AppLocalization.menuProfileSettings, Icons.settings_rounded, 11, const Color(0xFF64748B), isDark, iconAsset: 'assets/icon/Pengaturan.png'),
               ],
             ),
           ),
@@ -2392,10 +2427,11 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.logout_rounded,
-                        color: Colors.red.shade400,
-                        size: 20,
+                      Image.asset(
+                        'assets/icon/Logout.png',
+                        width: 22,
+                        height: 22,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -2417,7 +2453,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
     );
   }
 
-  Widget _buildSidebarItem(String title, IconData icon, int index, Color color, bool isDark, {bool isChat = false, bool isPermit = false, bool isGateOfficer = true}) {
+  Widget _buildSidebarItem(String title, IconData icon, int index, Color color, bool isDark, {bool isChat = false, bool isPermit = false, bool isGateOfficer = true, String? iconAsset}) {
     final bool isDisabled = index == 13 && !isGateOfficer;
     final bool isSelected = _selectedMenuIndex == index;
     final itemBg = isSelected ? color.withValues(alpha: isDark ? 0.15 : 0.08) : Colors.transparent;
@@ -2464,11 +2500,19 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Icon(
-                      icon,
-                      color: iconColor,
-                      size: 20,
-                    ),
+                    if (iconAsset != null)
+                      Image.asset(
+                        iconAsset,
+                        width: 22,
+                        height: 22,
+                        fit: BoxFit.contain,
+                      )
+                    else
+                      Icon(
+                        icon,
+                        color: iconColor,
+                        size: 20,
+                      ),
                     if (isChat && _teacherDocId != null)
                       Positioned(
                         top: -4,

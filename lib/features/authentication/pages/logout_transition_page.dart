@@ -60,10 +60,11 @@ class _LogoutTransitionPageState extends State<LogoutTransitionPage> {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.school_rounded,
-                      size: 72,
-                      color: iconColor,
+                    child: Image.asset(
+                      'assets/icon/SCS.png',
+                      width: 76,
+                      height: 76,
+                      fit: BoxFit.contain,
                     ),
                   ),
                   const SizedBox(height: 32),

@@ -59,4 +59,27 @@ class UserService {
     batch.set(_firestore.collection('user_uids').doc(uid), userData);
     await batch.commit();
   }
+
+  /// Memperbarui dokumen di koleksi `users` berdasarkan `uid`,
+  /// baik yang menggunakan `uid` sebagai document ID maupun `userDocId` kustom.
+  Future<void> updateUserByUid(String uid, Map<String, dynamic> data) async {
+    final docRef = _firestore.collection('users').doc(uid);
+    final doc = await docRef.get();
+    if (doc.exists) {
+      await docRef.update(data);
+      return;
+    }
+
+    final query = await _firestore
+        .collection('users')
+        .where('uid', isEqualTo: uid)
+        .limit(1)
+        .get();
+    if (query.docs.isNotEmpty) {
+      await query.docs.first.reference.update(data);
+      return;
+    }
+
+    throw Exception('Data akun pengguna tidak ditemukan.');
+  }
 }

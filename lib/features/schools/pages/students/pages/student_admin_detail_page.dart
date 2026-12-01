@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sys_mng_school/core/services/user_service.dart';
 
 import '../../../../authentication/widgets/auth_background.dart';
 import '../data/student_admin_service.dart';
@@ -466,7 +467,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     if (newPassword == null) return;
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      await UserService().updateUserByUid(uid, {
         'tempPassword': newPassword,
       });
 
