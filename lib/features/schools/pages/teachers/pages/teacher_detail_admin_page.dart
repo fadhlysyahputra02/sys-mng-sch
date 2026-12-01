@@ -3,12 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:sys_mng_school/app/routes/app_routes.dart';
 import 'package:sys_mng_school/core/services/session_service.dart';
 import 'package:sys_mng_school/core/services/user_service.dart';
 
 import '../../../../authentication/widgets/auth_background.dart';
 import '../../../../teachers/pages/teacher_daily_attendance_page.dart';
+import 'edit_teacher_admin_page.dart';
 import 'teacher_subject_admin_page.dart';
 
 class TeacherDetailPage extends StatefulWidget {
@@ -149,10 +149,11 @@ class _TeacherDetailPageState extends State<TeacherDetailPage> {
 
   Future<void> _navigateToEditPage() async {
     if (teacher.isEmpty) return;
-    final String teacherId = (teacher['teacherId'] ?? teacher['id'] ?? '').toString();
-    final result = await Get.toNamed<Map<String, dynamic>>(
-      '${AppRoutes.schoolAdminTeacherEdit}?id=$teacherId',
-      arguments: teacher,
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditTeacherAdminPage(teacher: teacher),
+      ),
     );
     if (result != null && mounted) {
       setState(() {

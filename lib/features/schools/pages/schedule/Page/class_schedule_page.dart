@@ -331,11 +331,16 @@ class ClassSchedulePage extends StatelessWidget {
                           ],
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: SizedBox(
-                            width: 740,
-                            child: Table(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final double tableWidth = constraints.maxWidth > 740
+                                ? constraints.maxWidth
+                                : 740;
+                            return SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: SizedBox(
+                                width: tableWidth,
+                                child: Table(
                               columnWidths: const {
                                 0: FixedColumnWidth(160), // Jam (widened)
                                 1: FlexColumnWidth(2.5),  // Mata Pelajaran
@@ -583,7 +588,9 @@ class ClassSchedulePage extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
+                    );
+                  },
+                ),
                   )
                   ],
                 ),
