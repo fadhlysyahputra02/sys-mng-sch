@@ -149,14 +149,17 @@ class _OfficerDashboardPageState extends State<OfficerDashboardPage> {
     }
 
     return DoubleBackToExit(
-      child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .snapshots(),
+            .collection('users')
+            .where('uid', isEqualTo: user.uid)
+            .limit(1)
+            .snapshots(),
       builder: (context, userSnapshot) {
-        final userData = userSnapshot.data?.data();
-        final isOfficer = userData?['role'] == 'officer';
+        final userData = userSnapshot.data?.docs.isNotEmpty == true
+            ? userSnapshot.data!.docs.first.data()
+            : null;
+        final isOfficer = (userData?['role'] ?? user.role) == 'officer';
         final scanGuruEnabled = userData?['scanGuruEnabled'] as bool? ??
             (isOfficer ? true : (userData?['isGateOfficer'] as bool? ?? false));
         final scanMuridEnabled = userData?['scanMuridEnabled'] as bool? ??
@@ -198,174 +201,174 @@ class _OfficerDashboardPageState extends State<OfficerDashboardPage> {
                   ),
                   body: AuthBackground(
                 child: SafeArea(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Profile & School Header
-                          _buildMergedHeaderCard(nama, email, isDark),
-                          const SizedBox(height: 32),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bool isWide = constraints.maxWidth >= 900;
+                      final bool isTablet =
+                          constraints.maxWidth >= 600 && constraints.maxWidth < 900;
+                      final int crossAxisCount = isWide ? 4 : (isTablet ? 3 : 2);
+                      final double aspectRatio =
+                          isWide ? 1.35 : (isTablet ? 1.25 : 1.1);
+                      final double gridSpacing = isWide ? 14 : 16;
 
-                          // Quick Actions Grid
-                          Text(
-                            AppLocalization.menuQuickMenu,
-                            style: TextStyle(
-                              color: textColor,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
+                      Widget buildResponsiveGrid(List<Widget> children) {
+                        return GridView.count(
+                          crossAxisCount: crossAxisCount,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: gridSpacing,
+                          crossAxisSpacing: gridSpacing,
+                          childAspectRatio: aspectRatio,
+                          children: children,
+                        );
+                      }
 
-                          // ─── MURID section ───────────────────────────────
-                          _buildSectionLabel(AppLocalization.menuStudentAttendance, Icons.school_rounded, const Color(0xFF10B981), textColor),
-                          const SizedBox(height: 12),
-                          GridView.count(
-                            crossAxisCount: 2,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            mainAxisSpacing: 16,
-                            crossAxisSpacing: 16,
-                            childAspectRatio: 1.1,
+                      return SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildMenuCard(
-                                title: AppLocalization.menuScanStudentIn,
-                                icon: Icons.qr_code_scanner_rounded,
-                                color: const Color(0xFF10B981), // Emerald Green
-                                onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'student', 'action': 'check_in'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanMuridEnabled,
+                              // Profile & School Header
+                              _buildMergedHeaderCard(nama, email, isDark),
+                              SizedBox(height: isWide ? 24 : 32),
+
+                              // Quick Actions Grid
+                              Text(
+                                AppLocalization.menuQuickMenu,
+                                style: TextStyle(
+                                  color: textColor,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuScanStudentOut,
-                                icon: Icons.exit_to_app_rounded,
-                                color: const Color(0xFF059669), // Darker Green
-                                onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'student', 'action': 'check_out'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanMuridEnabled,
-                              ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuManualStudentIn,
-                                icon: Icons.how_to_reg_rounded,
-                                color: const Color(0xFF34D399), // Light Green
-                                onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'student_check_in'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanMuridEnabled,
-                              ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuManualStudentOut,
-                                icon: Icons.assignment_return_rounded,
-                                color: const Color(0xFF0D9488), // Teal Green
-                                onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'student_check_out'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanMuridEnabled,
-                              ),
+                              const SizedBox(height: 16),
+
+                              // ─── MURID section ───────────────────────────────
+                              _buildSectionLabel(AppLocalization.menuStudentAttendance, Icons.school_rounded, const Color(0xFF10B981), textColor),
+                              const SizedBox(height: 12),
+                              buildResponsiveGrid([
+                                _buildMenuCard(
+                                  title: AppLocalization.menuScanStudentIn,
+                                  iconAsset: 'assets/icon/Scan-Murid-Masuk.png',
+                                  color: const Color(0xFF10B981), // Emerald Green
+                                  onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'student', 'action': 'check_in'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanMuridEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuScanStudentOut,
+                                  iconAsset: 'assets/icon/Scan-Murid-Pulang.png',
+                                  color: const Color(0xFF059669), // Darker Green
+                                  onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'student', 'action': 'check_out'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanMuridEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuManualStudentIn,
+                                  iconAsset: 'assets/icon/Absen-Manual-Murid-Masuk.png',
+                                  color: const Color(0xFF34D399), // Light Green
+                                  onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'student_check_in'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanMuridEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuManualStudentOut,
+                                  iconAsset: 'assets/icon/Absen-Manual-Murid-Pulang.png',
+                                  color: const Color(0xFF0D9488), // Teal Green
+                                  onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'student_check_out'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanMuridEnabled,
+                                ),
+                              ]),
+                              const SizedBox(height: 24),
+
+                              // ─── GURU section ────────────────────────────────
+                              _buildSectionLabel(AppLocalization.menuTeacherAttendance, Icons.assignment_ind_rounded, const Color(0xFF2563EB), textColor),
+                              const SizedBox(height: 12),
+                              buildResponsiveGrid([
+                                _buildMenuCard(
+                                  title: AppLocalization.menuScanTeacherIn,
+                                  iconAsset: 'assets/icon/Scan-Guru-Masuk.png',
+                                  color: const Color(0xFF3B82F6), // Blue
+                                  onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'teacher', 'action': 'check_in'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanGuruEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuScanTeacherOut,
+                                  iconAsset: 'assets/icon/Scan-Guru-Pulang.png',
+                                  color: const Color(0xFF1D4ED8), // Dark Blue
+                                  onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'teacher', 'action': 'check_out'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanGuruEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuManualTeacherIn,
+                                  iconAsset: 'assets/icon/Absen-Manual-Guru-Masuk.png',
+                                  color: const Color(0xFF60A5FA), // Light Blue
+                                  onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'teacher_check_in'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanGuruEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuManualTeacherOut,
+                                  iconAsset: 'assets/icon/Absen-Manual-Guru-Pulang.png',
+                                  color: const Color(0xFF2563EB), // Royal Blue
+                                  onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'teacher_check_out'}),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanGuruEnabled,
+                                ),
+                              ]),
+                              const SizedBox(height: 24),
+
+                              // ─── REKAP section ───────────────────────────────
+                              _buildSectionLabel(AppLocalization.menuAttendanceSummary, Icons.bar_chart_rounded, const Color(0xFF6366F1), textColor),
+                              const SizedBox(height: 12),
+                              buildResponsiveGrid([
+                                _buildMenuCard(
+                                  title: AppLocalization.menuStudentSummary,
+                                  iconAsset: 'assets/icon/Rekap-Murid.png',
+                                  color: const Color(0xFF10B981),
+                                  onTap: () => Get.toNamed(AppRoutes.officerRecap),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanMuridEnabled,
+                                ),
+                                _buildMenuCard(
+                                  title: AppLocalization.menuTeacherSummary,
+                                  iconAsset: 'assets/icon/Rekap-Guru.png',
+                                  color: const Color(0xFF3B82F6),
+                                  onTap: () => Get.to(() => const AdminTeacherAttendancePage(isMonthly: false)),
+                                  textColor: textColor,
+                                  cardBg: cardBg,
+                                  cardBorder: cardBorder,
+                                  isDisabled: !scanGuruEnabled,
+                                ),
+                              ]),
+                              const SizedBox(height: 32),
                             ],
                           ),
-                          const SizedBox(height: 24),
-
-                          // ─── GURU section ────────────────────────────────
-                          _buildSectionLabel(AppLocalization.menuTeacherAttendance, Icons.assignment_ind_rounded, const Color(0xFF2563EB), textColor),
-                          const SizedBox(height: 12),
-                          GridView.count(
-                            crossAxisCount: 2,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            mainAxisSpacing: 16,
-                            crossAxisSpacing: 16,
-                            childAspectRatio: 1.1,
-                            children: [
-                              _buildMenuCard(
-                                title: AppLocalization.menuScanTeacherIn,
-                                icon: Icons.qr_code_scanner_rounded,
-                                color: const Color(0xFF3B82F6), // Blue
-                                onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'teacher', 'action': 'check_in'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanGuruEnabled,
-                              ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuScanTeacherOut,
-                                icon: Icons.exit_to_app_rounded,
-                                color: const Color(0xFF1D4ED8), // Dark Blue
-                                onTap: () => Get.toNamed(AppRoutes.officerScan, arguments: {'role': 'teacher', 'action': 'check_out'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanGuruEnabled,
-                              ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuManualTeacherIn,
-                                icon: Icons.how_to_reg_rounded,
-                                color: const Color(0xFF60A5FA), // Light Blue
-                                onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'teacher_check_in'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanGuruEnabled,
-                              ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuManualTeacherOut,
-                                icon: Icons.assignment_return_rounded,
-                                color: const Color(0xFF2563EB), // Royal Blue
-                                onTap: () => Get.toNamed(AppRoutes.officerManual, arguments: {'mode': 'teacher_check_out'}),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanGuruEnabled,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-
-                          // ─── REKAP section ───────────────────────────────
-                          _buildSectionLabel(AppLocalization.menuAttendanceSummary, Icons.bar_chart_rounded, const Color(0xFF6366F1), textColor),
-                          const SizedBox(height: 12),
-                          GridView.count(
-                            crossAxisCount: 2,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            mainAxisSpacing: 16,
-                            crossAxisSpacing: 16,
-                            childAspectRatio: 1.1,
-                            children: [
-                              _buildMenuCard(
-                                title: AppLocalization.menuStudentSummary,
-                                icon: Icons.school_rounded,
-                                color: const Color(0xFF10B981),
-                                onTap: () => Get.toNamed(AppRoutes.officerRecap),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanMuridEnabled,
-                              ),
-                              _buildMenuCard(
-                                title: AppLocalization.menuTeacherSummary,
-                                icon: Icons.assignment_ind_rounded,
-                                color: const Color(0xFF3B82F6),
-                                onTap: () => Get.to(() => const AdminTeacherAttendancePage(isMonthly: false)),
-                                textColor: textColor,
-                                cardBg: cardBg,
-                                cardBorder: cardBorder,
-                                isDisabled: !scanGuruEnabled,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 32),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -406,7 +409,7 @@ class _OfficerDashboardPageState extends State<OfficerDashboardPage> {
 
   Widget _buildMenuCard({
     required String title,
-    required IconData icon,
+    required String iconAsset,
     required Color color,
     required VoidCallback onTap,
     required Color textColor,
@@ -443,12 +446,17 @@ class _OfficerDashboardPageState extends State<OfficerDashboardPage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isDisabled ? Colors.grey.withOpacity(0.1) : color.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(icon, color: isDisabled ? Colors.grey : color, size: 32),
+                        child: Image.asset(
+                          iconAsset,
+                          width: 38,
+                          height: 38,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Padding(

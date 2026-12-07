@@ -457,13 +457,16 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         return ValueListenableBuilder<String>(
           valueListenable: AppLocalization.currentLocale,
           builder: (context, locale, _) {
-            return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
                   .collection('users')
-                  .doc(SessionService.currentUser!.uid)
+                  .where('uid', isEqualTo: SessionService.currentUser!.uid)
+                  .limit(1)
                   .snapshots(),
               builder: (context, userSnapshot) {
-                final userData = userSnapshot.data?.data();
+                final userData = userSnapshot.data?.docs.isNotEmpty == true
+                    ? userSnapshot.data!.docs.first.data()
+                    : null;
                 final isGateOfficer = userData?['isGateOfficer'] as bool? ?? false;
                 final isLibrarian = userData?['isLibrarian'] as bool? ?? false;
 

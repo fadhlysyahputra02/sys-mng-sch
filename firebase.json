@@ -42,6 +42,7 @@
     }
   ],
   "hosting": {
+    "site": "sesicermat-school",
     "public": "build/web",
     "ignore": [
       "firebase.json",

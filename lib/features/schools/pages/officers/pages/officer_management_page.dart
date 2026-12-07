@@ -157,16 +157,29 @@ class _OfficerManagementPageState extends State<OfficerManagementPage> {
     if (confirm != true) return;
 
     try {
-      final userSnap = await FirebaseFirestore.instance
+      final directDoc = await FirebaseFirestore.instance
           .collection('users')
-          .where('uid', isEqualTo: uid)
-          .limit(1)
+          .doc(uid)
           .get();
 
-      if (userSnap.docs.isNotEmpty) {
-        final userDocRef = userSnap.docs.first.reference;
-        final data = userSnap.docs.first.data();
-        final role = data['role'] as String?;
+      DocumentSnapshot<Map<String, dynamic>>? targetDoc;
+      if (directDoc.exists) {
+        targetDoc = directDoc;
+      } else {
+        final userSnap = await FirebaseFirestore.instance
+            .collection('users')
+            .where('uid', isEqualTo: uid)
+            .limit(1)
+            .get();
+        if (userSnap.docs.isNotEmpty) {
+          targetDoc = userSnap.docs.first;
+        }
+      }
+
+      if (targetDoc != null && targetDoc.exists) {
+        final userDocRef = targetDoc.reference;
+        final data = targetDoc.data();
+        final role = data?['role'] as String?;
 
         if (role == 'teacher') {
           await userDocRef.update({
